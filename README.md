@@ -2,7 +2,7 @@
 
 Herramienta en un solo `index.html` (vanilla HTML/CSS/JS, sin build ni dependencias) para montar posts de Instagram:
 grabación de pantalla (o captura) dentro de una ventana con sombra de macOS, sobre un fondo ampliado del mismo contenido,
-con baja opacidad y grano. Exporta MP4 (MediaRecorder sobre el canvas) o PNG.
+con baja opacidad y grano. Exporta MP4 (WebCodecs, con los mismos fotogramas que la grabación; MediaRecorder donde no lo hay) o PNG.
 
 Se publica en https://posts.meowrhino.studio (GitHub Pages, archivo `CNAME`).
 
@@ -32,10 +32,20 @@ Fondo: dos preajustes vistos en los posts
 - **Fondo aparte**: cualquier imagen o vídeo como fondo.
 
 ## Notas
-- El vídeo se exporta en tiempo real: hay que dejar la pestaña visible.
-- Brave/Chrome sacan MP4 (H.264). Si algún navegador da WebM, convertir antes de subir a Instagram.
+- Brave/Chrome exportan con WebCodecs (H.264, 30 Mbps): el vídeo se reproduce a media velocidad y se codifica cada
+  fotograma que presenta, con su tiempo original. El MP4 sale con los mismos fotogramas que la grabación (60 fps si
+  es de ⇧⌘5) y tarda el doble de lo que dura el tramo. Hay que dejar la pestaña visible; si se pierde algún
+  fotograma, lo dice al acabar.
+  (Ir fotograma a fotograma con seeks también es exacto, pero una grabación retina con pocos fotogramas clave
+  tardaba 15 s por segundo de vídeo. Y si se hace, hay que ir al centro del fotograma: en el borde, el redondeo
+  repite unos y se salta otros.)
+- En navegadores sin WebCodecs se graba en tiempo real con MediaRecorder: hay que dejar la pestaña visible, y si
+  sale WebM, convertir antes de subir a Instagram.
+- «Entrada animada»: la ventana aparece y sube durante 0,7 s desde la entrada del tramo. Apagada por defecto.
+- «Preajustes»: se guardan con nombre en `localStorage` (medidas, fondo, texto y formato).
 - Grabaciones `.mov` HDR pueden no abrir: grabar en SDR (Más compatible) desde ⇧⌘5 → Opciones.
 - «Recorte automático» quita la transparencia de un PNG con sombra o el borde negro de «Grabar ventana» de macOS Tahoe.
   Al cargar solo se aplica si lo detectado llena el contorno de su caja (una ventana): una web negra grabada con
   «Grabar parte seleccionada» se deja entera. El botón lo aplica siempre; «Quitar recorte» lo deshace.
 - Los ajustes se guardan en `localStorage` del navegador.
+- El texto del post usa Geist, alojada en `fonts/` (licencia OFL). Sin Google Fonts.
