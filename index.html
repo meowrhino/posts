@@ -5,15 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>posts · meowrhino</title>
 <meta name="description" content="Herramienta para montar posts de Instagram con una grabación de pantalla dentro de una ventana, sobre un fondo ampliado con grano.">
-<!-- Geist solo la usa el texto del post (canvas); la interfaz va con la letra del sistema. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
 <style>
 /* Como meowrhino.studio: blanco o #121212 según el sistema, tinta negra, rayas finas entre celdas,
    letra de siempre pequeña y en minúscula, sin esquinas redondas ni color de acento.
    El post es lo más grande: ocupa todo el alto y los mandos van en un borde. */
 :root{color-scheme:light dark;--bg:#fff;--ink:#000;--mute:#595959;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.35)}
 @media(prefers-color-scheme:dark){:root{--bg:#121212;--ink:#e0e0e0;--mute:#8a8a8a;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.25)}}
+/* Geist solo la usa el texto del post (canvas); la interfaz va con la letra del sistema. */
+@font-face{font-family:Geist;src:url(fonts/Geist-Regular.woff2) format("woff2");font-display:block}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 [hidden]{display:none!important}
