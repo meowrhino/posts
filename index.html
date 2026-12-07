@@ -92,6 +92,12 @@ input[type=range]::-moz-range-thumb{width:3px;height:13px;border-radius:0;backgr
       </select><span></span></label>
     </div>
 
+    <div class="grp">
+      <h2>Preajustes</h2>
+      <label class="row"><span>Guardado</span><select id="pre" aria-label="Preajuste guardado"></select><span></span></label>
+      <div class="btns"><button id="preSave">Guardar como…</button><button id="preDel">Borrar</button></div>
+    </div>
+
     <div class="grp" id="gBg">
       <h2>Fondo</h2>
       <div class="seg" role="group" aria-label="Fondo">
@@ -188,11 +194,20 @@ function read(){
   $('useNow').disabled=!media.isVideo||S.bgMode!=='still';
   save();
 }
-const SAVE=['bgOp','grain','zoom','winW','winY','rad','shSig','shY','shOp','txtSize','txtCol','font','txtPos','outline','bgMode','ground'];
-function save(){try{const o={};for(const k of SAVE)o[k]=S[k];o.size=$('size').value;localStorage.setItem('posts-v2',JSON.stringify(o))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem('posts-v2')||'null');if(!o)return;
+const SAVE=['bgOp','grain','zoom','winW','winY','rad','shSig','shY','shOp','txtSize','txtCol','font','txtPos','outline','anim','bgMode','ground'];
+function state(){const o={};for(const k of SAVE)o[k]=S[k];o.size=$('size').value;return o}
+function apply(o){if(!o)return;
   for(const k of SAVE){if(o[k]===undefined)continue;const el=$(k);if(el){el.type==='checkbox'?el.checked=o[k]:el.value=o[k]}else S[k]=o[k]}
-  if(o.size){$('size').value=o.size;setSize()}}catch(e){}}
+  if(o.size){$('size').value=o.size;setSize()}}
+function save(){try{localStorage.setItem('posts-v2',JSON.stringify(state()))}catch(e){}}
+function load(){try{apply(JSON.parse(localStorage.getItem('posts-v2')||'null'))}catch(e){}}
+/* Preajustes con nombre: todo lo que se guarda (medidas, fondo, texto, formato), en este navegador. */
+let pres={};try{pres=JSON.parse(localStorage.getItem('posts-presets'))||{}}catch(e){}
+function listPre(sel){const el=$('pre');el.replaceChildren(new Option('—',''),...Object.keys(pres).sort().map(k=>new Option(k,k)));el.value=sel||'';$('preDel').disabled=!el.value}
+function storePre(sel){try{localStorage.setItem('posts-presets',JSON.stringify(pres))}catch(e){}listPre(sel)}
+$('pre').addEventListener('change',e=>{apply(pres[e.target.value]);read();$('preDel').disabled=!e.target.value});
+$('preSave').onclick=()=>{const n=(prompt('Nombre del preajuste',$('pre').value)||'').trim();if(!n)return;pres[n]=state();storePre(n)};
+$('preDel').onclick=()=>{const n=$('pre').value;if(n&&confirm('¿Borrar el preajuste «'+n+'»?')){delete pres[n];storePre('')}};
 document.querySelector('aside').addEventListener('input',e=>{read();if(e.target.id==='bgT')seekBg()});
 document.querySelectorAll('[data-bgmode]').forEach(b=>b.onclick=()=>{S.bgMode=b.dataset.bgmode;read()});
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{const p=PRESETS[b.dataset.preset];$('ground').value=p.ground;$('bgOp').value=p.bgOp;$('grain').value=p.grain;$('txtCol').value=p.txtCol;read()});
@@ -353,7 +368,8 @@ $('expV').onclick=async()=>{
   rec.start(250);await v.play();setPlay();
 };
 
-$('outline').checked=true;setSize();load();read();updateBtns();requestAnimationFrame(tick);
+document.fonts.load('16px Geist').catch(()=>{}); /* el canvas no la pide solo hasta que hay texto */
+$('outline').checked=true;setSize();load();listPre();read();updateBtns();requestAnimationFrame(tick);
 }
 </script>
 </body>
