@@ -110,7 +110,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
     </div>
 
     <div class="grp" id="gWin"><h2>Ventana</h2>
-      <div class="btns"><button id="autoCrop">Recorte automático</button></div>
+      <div class="btns"><button id="autoCrop">Recorte automático</button><button id="noCrop">Quitar recorte</button></div>
       <label class="chk"><input type="checkbox" id="outline"> Contorno fino de macOS</label>
     </div>
 
@@ -174,7 +174,8 @@ const S={fx:.5,fy:.4,bgMode:'still',ground:'#c4c4c2',outline:true,crop:{x:0,y:0,
 
 const v=document.createElement('video'),bgV=document.createElement('video'),bgLive=document.createElement('video');
 for(const el of [v,bgV,bgLive]){el.muted=true;el.playsInline=true;el.preload='auto'}
-v.loop=true;bgLive.loop=true;
+bgLive.loop=true;
+v.onended=()=>{if(!rec){v.currentTime=inT;v.play().catch(()=>{})}};v.onplay=v.onpause=()=>setPlay();
 const frame=document.createElement('canvas');
 const sample=document.createElement('canvas');sample.width=2560;sample.height=1600;
 let media={el:sample,w:2560,h:1600,isVideo:false,dur:0,alpha:false,name:'ejemplo'};
@@ -199,7 +200,7 @@ function load(){try{const o=JSON.parse(localStorage.getItem('posts-v2')||'null')
 document.querySelector('aside').addEventListener('input',e=>{read();if(e.target.id==='bgT')seekBg()});
 document.querySelectorAll('[data-bgmode]').forEach(b=>b.onclick=()=>{S.bgMode=b.dataset.bgmode;read()});
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{const p=PRESETS[b.dataset.preset];$('ground').value=p.ground;$('bgOp').value=p.bgOp;$('grain').value=p.grain;$('txtCol').value=p.txtCol;read()});
-$('reset').onclick=()=>{for(const [,id,,,,,val] of SL)if(id!=='bgT')$(id).value=val;$('outline').checked=true;read()};
+$('reset').onclick=()=>{for(const [,id,,,,,val] of SL)if(id!=='bgT')$(id).value=val;$('outline').checked=true;$('ground').value=PRESETS.claro.ground;$('txtCol').value=PRESETS.claro.txtCol;read()};
 function setSize(){const [w,h]=$('size').value.split('x').map(Number);cv.width=w;cv.height=h;label()}
 $('size').addEventListener('change',setSize);
 function label(){$('frameName').textContent=cv.width+' × '+cv.height+' · '+media.name}
@@ -266,25 +267,36 @@ function snap(){if(!bgV.videoWidth)return;frame.width=bgV.videoWidth;frame.heigh
 bgV.addEventListener('seeked',snap);
 function seekBg(){if(media.isVideo&&bgV.readyState>=1)bgV.currentTime=S.bgT*media.dur}
 
-function autoCrop(){
-  const m=media,sc=Math.min(1,900/m.w),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.w*sc));c.height=Math.max(1,Math.round(m.h*sc));
+function autoCrop(manual){
+  const m=media,sc=Math.min(1,2600/m.w),c=document.createElement('canvas');c.width=Math.max(1,Math.round(m.w*sc));c.height=Math.max(1,Math.round(m.h*sc));
   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m.el,0,0,c.width,c.height);
   let d;try{d=x.getImageData(0,0,c.width,c.height).data}catch(e){return}
   let x0=c.width,x1=-1,y0=c.height,y1=-1;
   for(let yy=0;yy<c.height;yy++)for(let xx=0;xx<c.width;xx++){const i=(yy*c.width+xx)*4;
     const keep=m.alpha?d[i+3]>=250:Math.max(d[i],d[i+1],d[i+2])>10;
     if(keep){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}}
-  S.crop=x1<0?{x:0,y:0,w:1,h:1}:{x:x0/c.width,y:y0/c.height,w:(x1-x0+1)/c.width,h:(y1-y0+1)/c.height};
+  const full={x:0,y:0,w:1,h:1};
+  if(x1<0){S.crop=full;return}
+  /* Una web negra grabada con «parte seleccionada» no es una ventana con borde: una ventana llena
+     casi todo el contorno de su caja; contenido suelto sobre negro, no. */
+  if(manual!==true&&!m.alpha){
+    const on=(xx,yy)=>{const i=(yy*c.width+xx)*4;return Math.max(d[i],d[i+1],d[i+2])>10};
+    const fill=(n,f)=>{let k=0;for(let j=0;j<n;j++)k+=f(j);return k/n},bw=x1-x0+1,bh=y1-y0+1,e=Math.min(3,bw>>1,bh>>1);
+    const solid=Math.min(fill(bw,j=>on(x0+j,y0+e)),fill(bw,j=>on(x0+j,y1-e)),fill(bh,j=>on(x0+e,y0+j)),fill(bh,j=>on(x1-e,y0+j)));
+    if(solid<.85){S.crop=full;$('status').textContent='Sin recorte: no parece una ventana con borde. Si lo es, pulsa «Recorte automático».';return}
+  }
+  S.crop={x:x0/c.width,y:y0/c.height,w:(x1-x0+1)/c.width,h:(y1-y0+1)/c.height};
   const pxw=Math.round(S.crop.w*m.w),pxh=Math.round(S.crop.h*m.h);
   $('status').textContent='Ventana detectada: '+pxw+' × '+pxh+' px'+(pxw===m.w&&pxh===m.h?' (sin bordes que quitar)':'');
 }
-$('autoCrop').onclick=autoCrop;
+$('autoCrop').onclick=()=>autoCrop(true);
+$('noCrop').onclick=()=>{S.crop={x:0,y:0,w:1,h:1};$('inset').value=0;read();$('status').textContent='Recorte quitado.'};
 
 function hasAlpha(im){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data;for(let i=3;i<d.length;i+=4)if(d[i]<250)return true;return false}
 function loadMain(file){
   if(!file)return;const url=URL.createObjectURL(file);
   if(file.type.startsWith('video')){
-    v.src=url;bgV.src=url;
+    frame.width=0;v.src=url;bgV.src=url;
     v.onerror=()=>{$('status').textContent='No se ha podido abrir este vídeo. Graba en SDR (Más compatible) o en .mp4.'};
     v.onloadedmetadata=()=>{
       media={el:v,w:v.videoWidth,h:v.videoHeight,isVideo:true,dur:v.duration,alpha:false,name:file.name};
@@ -295,7 +307,8 @@ function loadMain(file){
   }else{
     const im=new Image();im.onload=()=>{v.pause();v.removeAttribute('src');frame.width=0;
       media={el:im,w:im.naturalWidth,h:im.naturalHeight,isVideo:false,dur:0,alpha:hasAlpha(im),name:file.name};
-      autoCrop();label();read();updateBtns()};im.src=url;
+      autoCrop();label();read();updateBtns()};
+    im.onerror=()=>{$('status').textContent='No se ha podido abrir «'+file.name+'». Tiene que ser un vídeo o una imagen.'};im.src=url;
   }
 }
 $('fMain').addEventListener('change',e=>loadMain(e.target.files[0]));
@@ -311,12 +324,12 @@ addEventListener('drop',e=>{e.preventDefault();stage.classList.remove('over');lo
 let drag=null;
 cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,fx:S.fx,fy:S.fy};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const q=cv.width/cv.getBoundingClientRect().width;S.fx=drag.fx-(e.clientX-drag.x)*q/lastDW;S.fy=drag.fy-(e.clientY-drag.y)*q/lastDH});
-cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
 cv.addEventListener('wheel',e=>{e.preventDefault();$('zoom').value=clamp(S.zoom*Math.exp(-e.deltaY*.0015),1,8);read()},{passive:false});
 
 function setPlay(){$('play').textContent=media.isVideo&&!v.paused?'❚❚':'▶︎'}
 $('play').onclick=()=>{if(!media.isVideo)return;v.paused?v.play():v.pause();setPlay()};
-addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'&&media.isVideo){e.preventDefault();$('play').click()}});
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('input,button,select,label')&&media.isVideo){e.preventDefault();$('play').click()}});
 $('scrub').addEventListener('input',e=>{scrubbing=true;if(media.isVideo)v.currentTime=e.target.value*media.dur});
 $('scrub').addEventListener('change',()=>scrubbing=false);
 $('useNow').onclick=()=>{if(!media.isVideo)return;$('bgT').value=v.currentTime/media.dur;read();seekBg()};
@@ -336,9 +349,9 @@ $('expV').onclick=async()=>{
   const ext=type.includes('mp4')?'mp4':'webm',chunks=[];
   rec=new MediaRecorder(cv.captureStream(30),{mimeType:type,videoBitsPerSecond:20e6});
   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  rec.onstop=()=>{saveFile(new Blob(chunks,{type}),base()+'.'+ext);rec=null;v.loop=true;$('expV').disabled=false;$('prog').style.width='0'};
+  rec.onstop=()=>{saveFile(new Blob(chunks,{type}),base()+'.'+ext);rec=null;$('expV').disabled=false;$('prog').style.width='0'};
   $('expV').disabled=true;$('status').textContent='Grabando '+ext.toUpperCase()+'… deja la pestaña visible.';
-  v.pause();v.loop=false;
+  v.pause();
   const seeked=new Promise(r=>v.addEventListener('seeked',r,{once:true}));v.currentTime=inT;
   await Promise.race([seeked,new Promise(r=>setTimeout(r,800))]);
   rec.start(250);await v.play();setPlay();
