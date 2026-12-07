@@ -36,4 +36,6 @@ Fondo: dos preajustes vistos en los posts
 - Brave/Chrome sacan MP4 (H.264). Si algún navegador da WebM, convertir antes de subir a Instagram.
 - Grabaciones `.mov` HDR pueden no abrir: grabar en SDR (Más compatible) desde ⇧⌘5 → Opciones.
 - «Recorte automático» quita la transparencia de un PNG con sombra o el borde negro de «Grabar ventana» de macOS Tahoe.
+  Al cargar solo se aplica si lo detectado llena el contorno de su caja (una ventana): una web negra grabada con
+  «Grabar parte seleccionada» se deja entera. El botón lo aplica siempre; «Quitar recorte» lo deshace.
 - Los ajustes se guardan en `localStorage` del navegador.
