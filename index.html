@@ -134,7 +134,7 @@ input[type=range]::-moz-range-thumb{width:3px;height:13px;border-radius:0;backgr
       <p class="mono" id="range">—</p>
       <div class="btns"><button class="main" id="expV">Exportar vídeo</button><button id="expP">Exportar imagen</button></div>
       <div class="bar"><i id="prog"></i></div>
-      <p id="status">El vídeo se graba en tiempo real: deja la pestaña visible mientras exporta.</p>
+      <p id="status">El vídeo sale con los mismos fotogramas que la grabación (60 fps si es de ⇧⌘5). Tarda el doble de lo que dura: deja la pestaña visible.</p>
       <button id="reset">Restablecer medidas por defecto</button>
     </div>
   </aside>
@@ -178,11 +178,11 @@ const S={fx:.5,fy:.4,bgMode:'still',ground:'#c4c4c2',outline:true,crop:{x:0,y:0,
 const v=document.createElement('video'),bgV=document.createElement('video'),bgLive=document.createElement('video');
 for(const el of [v,bgV,bgLive]){el.muted=true;el.playsInline=true;el.preload='auto'}
 bgLive.loop=true;
-v.onended=()=>{if(!rec){v.currentTime=inT;v.play().catch(()=>{})}};v.onplay=v.onpause=()=>setPlay();
+v.onended=()=>{if(!rec&&!busy){v.currentTime=inT;v.play().catch(()=>{})}};v.onplay=v.onpause=()=>setPlay();
 const frame=document.createElement('canvas');
 const sample=document.createElement('canvas');sample.width=2560;sample.height=1600;
 let media={el:sample,w:2560,h:1600,isVideo:false,dur:0,alpha:false,name:'ejemplo'};
-let bgExtra=null,inT=0,outT=0,rec=null,lastDW=1,lastDH=1,scrubbing=false;
+let bgExtra=null,inT=0,outT=0,rec=null,busy='',lastDW=1,lastDH=1,scrubbing=false;
 
 const nz=document.createElement('canvas');nz.width=nz.height=256;
 {const nx=nz.getContext('2d'),id=nx.createImageData(256,256),d=id.data;for(let i=0;i<d.length;i+=4){const g=Math.random()*255;d[i]=d[i+1]=d[i+2]=g;d[i+3]=255}nx.putImageData(id,0,0)}
@@ -270,7 +270,7 @@ function tick(now){
     if(rec){
       $('prog').style.width=clamp((v.currentTime-inT)/(outT-inT),0,1)*100+'%';
       if(v.currentTime>=outT-.02||v.ended){v.pause();if(rec.state!=='inactive')rec.stop()}
-    }else if(!v.paused&&v.currentTime>=outT)v.currentTime=inT;
+    }else if(!busy&&!v.paused&&v.currentTime>=outT)v.currentTime=inT;
     if(!scrubbing)$('scrub').value=v.currentTime/media.dur;
     $('time').textContent=fmtT(v.currentTime);
   }
@@ -308,7 +308,7 @@ $('noCrop').onclick=()=>{S.crop={x:0,y:0,w:1,h:1};$('inset').value=0;read();$('s
 
 function hasAlpha(im){const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data;for(let i=3;i<d.length;i+=4)if(d[i]<250)return true;return false}
 function loadMain(file){
-  if(!file)return;const url=URL.createObjectURL(file);
+  if(!file||busy||rec)return;const url=URL.createObjectURL(file);
   if(file.type.startsWith('video')){
     frame.width=0;v.src=url;bgV.src=url;
     v.onerror=()=>{$('status').textContent='No se ha podido abrir este vídeo. Graba en SDR (Más compatible) o en .mp4.'};
@@ -342,9 +342,9 @@ cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercance
 cv.addEventListener('wheel',e=>{e.preventDefault();$('zoom').value=clamp(S.zoom*Math.exp(-e.deltaY*.0015),1,8);read()},{passive:false});
 
 function setPlay(){$('play').textContent=media.isVideo&&!v.paused?'❚❚':'▶︎'}
-$('play').onclick=()=>{if(!media.isVideo)return;v.paused?v.play():v.pause();setPlay()};
+$('play').onclick=()=>{if(!media.isVideo||busy||rec)return;v.paused?v.play():v.pause();setPlay()};
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest('input,button,select,label')&&media.isVideo){e.preventDefault();$('play').click()}});
-$('scrub').addEventListener('input',e=>{scrubbing=true;if(media.isVideo)v.currentTime=e.target.value*media.dur});
+$('scrub').addEventListener('input',e=>{if(busy||rec)return;scrubbing=true;if(media.isVideo)v.currentTime=e.target.value*media.dur});
 $('scrub').addEventListener('change',()=>scrubbing=false);
 $('useNow').onclick=()=>{if(!media.isVideo)return;$('bgT').value=v.currentTime/media.dur;read();seekBg()};
 function showRange(){$('range').textContent=fmtT(inT)+' → '+fmtT(outT)+'  ·  '+fmtT(outT-inT)}
@@ -356,8 +356,75 @@ function saveFile(blob,name){const u=URL.createObjectURL(blob),a=document.create
   $('status').innerHTML='';const l=document.createElement('a');l.href=u;l.download=name;l.textContent=name;$('status').append('Listo: ',l,' ('+(blob.size/1048576).toFixed(1)+' MB)')}
 const base=()=>media.name.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} ._-]/gu,'')+' post';
 $('expP').onclick=()=>cv.toBlob(b=>saveFile(b,base()+'.png'),'image/png');
+/* Exportación sin perder fotogramas (WebCodecs, H.264): el vídeo se reproduce despacio y cada fotograma que
+   presenta (requestVideoFrameCallback) se pinta y se codifica con su tiempo original, así el MP4 sale con los
+   mismos fotogramas y el mismo ritmo que la grabación (60 fps si es de ⇧⌘5). Ir fotograma a fotograma con
+   seeks también es exacto, pero una grabación retina con pocos fotogramas clave tardaba 15 s por segundo. */
+const RATE=.5,TS=60000;
+const wcCfg=()=>({codec:'avc1.64002A',width:cv.width,height:cv.height,bitrate:30e6,framerate:60,latencyMode:'quality',avc:{format:'avc'}});
+const seek=(el,t)=>new Promise(r=>{if(Math.abs(el.currentTime-t)<1e-4&&!el.seeking)return r();el.addEventListener('seeked',r,{once:true});el.currentTime=t;setTimeout(r,3000)});
+/* MP4 mínimo: un solo vídeo H.264, cabecera (moov) delante. ticks = tiempo de cada fotograma en 1/TS s. */
+function mp4(samples,keys,avcC,W,H,ticks){
+  const u32=n=>[n>>>24,n>>16&255,n>>8&255,n&255],u16=n=>[n>>8&255,n&255],z=n=>Array(n).fill(0),str=t=>[...t].map(c=>c.charCodeAt(0));
+  const box=(t,...b)=>{b=b.flat();return [...u32(b.length+8),...str(t),...b]};
+  const n=samples.length,dl=ticks.map((t,i)=>i<n-1?Math.max(1,ticks[i+1]-t):0);dl[n-1]=n>1?dl[n-2]:TS/60;
+  const dur=dl.reduce((x,y)=>x+y,0),mat=[0x10000,0,0,0,0x10000,0,0,0,0x40000000].flatMap(u32);
+  const ftyp=box('ftyp',str('isom'),u32(512),str('isomiso2avc1mp41'));
+  const moov=off=>box('moov',
+    box('mvhd',z(12),u32(TS),u32(dur),u32(0x10000),u16(0x100),z(10),mat,z(24),u32(2)),
+    box('trak',
+      box('tkhd',u32(7),z(8),u32(1),z(4),u32(dur),z(16),mat,u32(W<<16),u32(H<<16)),
+      box('mdia',
+        box('mdhd',z(12),u32(TS),u32(dur),u16(0x55c4),z(2)),
+        box('hdlr',z(8),str('vide'),z(12),str('VideoHandler'),0),
+        box('minf',box('vmhd',u32(1),z(8)),box('dinf',box('dref',z(4),u32(1),box('url ',u32(1)))),
+          box('stbl',
+            box('stsd',z(4),u32(1),box('avc1',z(6),u16(1),z(16),u16(W),u16(H),u32(0x480000),u32(0x480000),z(4),u16(1),z(32),u16(24),u16(0xffff),box('avcC',[...avcC]))),
+            box('stts',z(4),u32(n),dl.flatMap(d=>[...u32(1),...u32(d)])),
+            box('stss',z(4),u32(keys.length),keys.flatMap(u32)),
+            box('stsc',z(4),u32(1),u32(1),u32(n),u32(1)),
+            box('stsz',z(8),u32(n),samples.flatMap(b=>u32(b.length))),
+            box('stco',z(4),u32(1),u32(off)))))));
+  const size=samples.reduce((t,b)=>t+b.length,0),m=moov(ftyp.length+moov(0).length+8);
+  return new Blob([new Uint8Array(ftyp),new Uint8Array(m),new Uint8Array([...u32(size+8),...str('mdat')]),...samples],{type:'video/mp4'});
+}
+async function exportWC(){
+  const samples=[],keys=[],ticks=[];let avcC=null,err=null,lastT=-1,lastKey=-9,pf=0,missed=0;
+  const enc=new VideoEncoder({error:e=>err=e,output(c,meta){
+    const b=new Uint8Array(c.byteLength);c.copyTo(b);samples.push(b);if(c.type==='key')keys.push(samples.length);
+    const d=meta&&meta.decoderConfig&&meta.decoderConfig.description;if(d)avcC=d.buffer?new Uint8Array(d.buffer,d.byteOffset,d.byteLength):new Uint8Array(d)}});
+  enc.configure(wcCfg());
+  const W=cv.width,H=cv.height,go=()=>busy==='go'&&!err&&cv.width===W&&cv.height===H;
+  const put=t=>{render();const k=Math.round((t-inT)*TS),f=new VideoFrame(cv,{timestamp:Math.round((t-inT)*1e6)});
+    enc.encode(f,{keyFrame:t-lastKey>=1});f.close();if(t-lastKey>=1)lastKey=t;ticks.push(k);lastT=t;
+    $('prog').style.width=clamp((t-inT)/(outT-inT),0,1)*100+'%';$('status').textContent='Exportando MP4… '+fmtT(t-inT)+' de '+fmtT(outT-inT)+'. Deja la pestaña visible.'};
+  busy='go';$('expV').textContent='Cancelar';v.pause();await seek(v,inT);put(inT);
+  v.playbackRate=bgLive.playbackRate=RATE;
+  await new Promise(res=>{
+    const end=()=>{v.removeEventListener('ended',end);res()};v.addEventListener('ended',end);
+    const step=(now,md)=>{
+      const t=md.mediaTime;if(!go()||t>=outT-1e-3)return end();
+      if(pf&&md.presentedFrames>pf+1)missed+=md.presentedFrames-pf-1;pf=md.presentedFrames;
+      if(t>lastT+1e-4)put(t);
+      v.requestVideoFrameCallback(step);
+      /* si el codificador no da abasto, el vídeo espera */
+      if(enc.encodeQueueSize>8){v.pause();const w=setInterval(()=>{if(enc.encodeQueueSize<3||!go()){clearInterval(w);go()?v.play().catch(end):end()}},10)}
+    };
+    v.requestVideoFrameCallback(step);v.play().catch(end);
+  });
+  const done=go();v.pause();v.playbackRate=bgLive.playbackRate=1;
+  try{await enc.flush();enc.close()}catch(e){err=err||e}
+  busy='';$('expV').textContent='Exportar vídeo';$('prog').style.width='0';
+  if(err||done&&!avcC)$('status').textContent='No se ha podido codificar el vídeo ('+(err&&err.message||'sin datos')+').';
+  else if(!done)$('status').textContent='Exportación cancelada.';
+  else{saveFile(mp4(samples,keys,avcC,W,H,ticks),base()+'.mp4');$('status').append(' · '+samples.length+' fotogramas'+(missed?' ('+missed+' sin capturar: repite con la pestaña delante)':''))}
+  await seek(v,inT);
+}
 $('expV').onclick=async()=>{
+  if(busy){busy='stop';return}
   if(!media.isVideo||rec)return;
+  let wc=false;try{wc=!!window.VideoEncoder&&(await VideoEncoder.isConfigSupported(wcCfg())).supported}catch(e){}
+  if(wc)return exportWC();
   const type=['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));
   if(!type){$('status').textContent='Este navegador no puede grabar vídeo. Prueba en Brave, Chrome o Safari.';return}
   const ext=type.includes('mp4')?'mp4':'webm',chunks=[];
