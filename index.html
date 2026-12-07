@@ -5,82 +5,78 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>posts · meowrhino</title>
 <meta name="description" content="Herramienta para montar posts de Instagram con una grabación de pantalla dentro de una ventana, sobre un fondo ampliado con grano.">
+<!-- Geist solo la usa el texto del post (canvas); la interfaz va con la letra del sistema. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday tool, quiet, one person at a desk
-   IDEA a Figma-style dark canvas: the post sits on the table, knobs in a side panel
-   PICTURE the live post, as tall as the screen allows
-   COLOUR near-black table, graphite panels, off-white ink, one periwinkle for active values
-   TYPE Geist + Geist Mono for numbers
-   LAYOUT laptop: post left at full height, 320px panel right; phone: post, transport, then panel */
-:root{color-scheme:dark;--bg:#161616;--table:#1e1e1e;--panel:#232323;--line:#333;--ink:#ececea;--mute:#9a9a96;--acc:#8b9cff;--ok:#9be28b}
+/* Como meowrhino.studio: blanco o #121212 según el sistema, tinta negra, rayas finas entre celdas,
+   letra de siempre pequeña y en minúscula, sin esquinas redondas ni color de acento.
+   El post es lo más grande: ocupa todo el alto y los mandos van en un borde. */
+:root{color-scheme:light dark;--bg:#fff;--ink:#000;--mute:#595959;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.35)}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--ink:#e0e0e0;--mute:#8a8a8a;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.25)}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:14px/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
-.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:14px max(20px,env(safe-area-inset-left,0px)) 12px;border-bottom:1px solid var(--line)}
-.top h1{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}
-.top h1 span{color:var(--mute);font-weight:400}
-.top p{margin:0;color:var(--mute);font-size:13px}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:calc(100% - 50px)}
-.stage{background:var(--table);display:grid;align-content:center;justify-items:center;gap:14px;padding:28px max(20px,env(safe-area-inset-left,0px));position:relative}
-.frameName{color:var(--mute);font-size:12.5px}
-#cv{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100svh - 190px);background:#c4c4c2;cursor:grab;touch-action:none;outline:1px solid #ffffff14}
+body{background:var(--bg);color:var(--ink);font:13px/1.4 ui-serif,"New York",Georgia,serif;text-transform:lowercase;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:100svh}
+.stage{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:10px;padding:14px max(14px,env(safe-area-inset-left,0px)) 10px;position:relative}
+#cv{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100svh - 64px);background:#c4c4c2;cursor:grab;touch-action:none;outline:1px solid var(--line)}
 #cv:active{cursor:grabbing}
-.stage.over::after{content:"Suelta aquí la grabación";position:absolute;inset:12px;border:2px dashed var(--acc);border-radius:12px;display:grid;place-items:center;font-size:18px;background:#16161699}
-.transport{display:flex;gap:10px;align-items:center;width:min(100%,720px)}
+.stage.over::after{content:"suelta aquí la grabación";position:absolute;inset:0;border:1px dashed var(--ink);display:grid;place-items:center;background:var(--bg);opacity:.9}
+.transport{display:flex;gap:12px;align-items:center;width:100%}
 .transport input{flex:1}
-.mono{font-family:"Geist Mono",ui-monospace,monospace;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
-aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;max-height:calc(100svh - 50px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.grp{padding:14px 16px 12px;border-bottom:1px solid var(--line);display:grid;gap:7px}
-.grp h2{font-size:12.5px;font-weight:600;margin:0 0 3px;color:var(--ink)}
-.row{display:grid;grid-template-columns:88px minmax(0,1fr) 52px;gap:8px;align-items:center;font-size:12.5px;color:var(--mute)}
-.row output{text-align:right;color:var(--ink)}
-.chk{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+aside{border-left:1px solid var(--line);overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,0px);scrollbar-width:thin}
+.grp{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;gap:6px}
+.grp h1,.grp h2{font:inherit;margin:0}
+.grp h2{color:var(--mute);margin-bottom:2px}
+.grp p{margin:0;color:var(--mute)}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) 46px;gap:8px;align-items:center;color:var(--mute)}
+.row output{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.chk{display:flex;gap:8px;align-items:center;color:var(--mute)}
 .btns{display:flex;flex-wrap:wrap;gap:6px}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.seg button{border:0;border-radius:0;min-height:32px;justify-content:center}
-.seg button[aria-pressed=true]{background:var(--ink);color:#161616}
-button,.file{font:500 12.5px Geist,system-ui,sans-serif;border:1px solid var(--line);background:#2b2b2b;color:var(--ink);border-radius:7px;padding:7px 10px;min-height:34px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;position:relative}
-button:hover,.file:hover{border-color:#555}
-button:focus-visible,.file:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button.main{background:var(--ink);color:#161616;border-color:var(--ink)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line)}
+.seg button{border:0;justify-content:center}
+.seg button+button{border-left:1px solid var(--line)}
+button,.file{font:inherit;text-transform:inherit;border:1px solid var(--line);background:none;color:var(--ink);border-radius:0;padding:4px 9px;min-height:28px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;position:relative}
+button:hover,.file:hover{border-color:var(--line2)}
+button:focus-visible,.file:focus-within,input:focus-visible,select:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+button.main,.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:disabled{opacity:.35;cursor:not-allowed}
+#play{border:0;padding:0 2px;min-width:22px;justify-content:center}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
-select,input[type=text],input[type=color]{font:inherit;font-size:12.5px;background:#2b2b2b;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 7px;min-height:32px;width:100%}
-input[type=color]{width:44px;padding:2px}
-input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:24px;width:100%}
-input[type=range]::-webkit-slider-runnable-track{height:2px;background:#444}
-input[type=range]::-moz-range-track{height:2px;background:#444}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--acc);margin-top:-5.5px}
-input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--acc);border:0}
-.bar{height:3px;background:#333}
-.bar i{display:block;height:100%;width:0;background:var(--ok)}
-#status{font-size:12.5px;color:var(--mute);margin:0;overflow-wrap:anywhere}
-#status a{color:var(--ok)}
-.note{font-size:12px;color:var(--mute);margin:0}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{max-height:none;border-left:0}#cv{max-height:68svh}}
+select,input[type=text],input[type=color]{font:inherit;text-transform:none;background:none;color:var(--ink);border:1px solid var(--line);border-radius:0;padding:3px 6px;min-height:28px;width:100%}
+input[type=color]{width:40px;padding:2px}
+input[type=checkbox]{accent-color:var(--ink);margin:0}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:22px;width:100%;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line2)}
+input[type=range]::-moz-range-track{height:1px;background:var(--line2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:3px;height:13px;background:var(--ink);margin-top:-6px}
+input[type=range]::-moz-range-thumb{width:3px;height:13px;border-radius:0;background:var(--ink);border:0}
+.bar{height:1px;background:var(--line)}
+.bar i{display:block;height:3px;margin-top:-1px;width:0;background:var(--ink)}
+#status{overflow-wrap:anywhere}
+#status a{color:var(--ink)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);height:auto}.stage{grid-template-rows:auto auto}aside{border-left:0;border-top:1px solid var(--line)}#cv{max-height:74svh}}
 </style>
 </head>
 <body>
-<header class="top">
-  <h1>posts <span>· meowrhino</span></h1>
-  <p>Arrastra una grabación o captura. Mueve el fondo arrastrando sobre el post; zoom con la rueda.</p>
-</header>
-
 <main class="app">
   <section class="stage" id="stage">
-    <div class="frameName mono" id="frameName">1280 × 1600 · ejemplo</div>
     <canvas id="cv" width="1280" height="1600" aria-label="Vista previa del post"></canvas>
     <div class="transport">
       <button id="play" aria-label="Reproducir o pausar">▶︎</button>
       <input type="range" id="scrub" min="0" max="1" step="0.0005" value="0" aria-label="Posición del vídeo">
       <span class="mono" id="time">0:00.0</span>
+      <span class="mono" id="frameName">1280 × 1600 · ejemplo</span>
     </div>
   </section>
 
   <aside id="panel">
+    <div class="grp">
+      <h1>posts · meowrhino</h1>
+      <p>Arrastra una grabación o captura. Mueve el fondo arrastrando sobre el post; zoom con la rueda.</p>
+    </div>
     <div class="grp">
       <h2>Archivos</h2>
       <div class="btns">
@@ -122,7 +118,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
         <option value="bc">Abajo centro</option><option value="bl">Abajo izquierda</option>
       </select><span></span></label>
       <label class="row"><span>Color</span><input type="color" id="txtCol" value="#2a2a2a"><span></span></label>
-      <p class="note">La fuente puede ser cualquiera instalada en tu Mac.</p>
+      <p>La fuente puede ser cualquiera instalada en tu Mac.</p>
     </div>
 
     <div class="grp">
@@ -167,7 +163,7 @@ for(const [g,id,label,mn,mx,st,val] of SL){
   const el=document.createElement('label');el.className='row';
   el.innerHTML=`<span>${label}</span><input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${val}"><output id="o-${id}"></output>`;
   const grp=$(g);
-  g==='gTxt'?grp.insertBefore(el,grp.querySelector('.note')):grp.insertBefore(el,g==='gBg'?grp.querySelector('.seg[aria-label=Preajuste]'):grp.querySelector('.chk'));
+  g==='gTxt'?grp.insertBefore(el,grp.querySelector('p')):grp.insertBefore(el,g==='gBg'?grp.querySelector('.seg[aria-label=Preajuste]'):grp.querySelector('.chk'));
 }
 const PRESETS={claro:{ground:'#c4c4c2',bgOp:.42,grain:.16,txtCol:'#2a2a2a'},oscuro:{ground:'#0c0c0c',bgOp:.66,grain:.18,txtCol:'#e8e8e6'}};
 const S={fx:.5,fy:.4,bgMode:'still',ground:'#c4c4c2',outline:true,crop:{x:0,y:0,w:1,h:1}};
