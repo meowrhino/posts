@@ -29,24 +29,26 @@ body{background:var(--bg);color:var(--ink);font:11px/1.55 "Inknut Antiqua",Georg
 .stage.over::after{content:"suelta aquí la grabación";position:absolute;inset:0;border:1px dashed var(--ink);display:grid;place-items:center;background:var(--bg);opacity:.9}
 .transport{display:flex;gap:12px;align-items:center;width:100%}
 .transport input{flex:1}
+.transport button{border:0;padding:0 2px;min-height:22px;color:var(--mute)}
+.transport button:hover{color:var(--ink)}
 .mono{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
-/* El panel: grupos plegables arriba (se recuerda cuáles están abiertos) y «tramo y exportar» fijo abajo. */
-aside{border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100svh;padding-bottom:env(safe-area-inset-bottom,0px)}
+/* Lo de vídeo (reproducir, tramo, momento, exportar vídeo) solo aparece cuando hay un vídeo cargado. */
+body:not(.isvid) .vid{display:none!important}
+body:not(.isvid) #expP{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* El panel: cabecera con «abrir», pestañas de texto, una sola sección a la vez y exportar fijo abajo. */
+aside{border-left:1px solid var(--line);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;height:100svh;padding-bottom:env(safe-area-inset-bottom,0px)}
 .scroll{overflow-y:auto;scrollbar-width:thin}
-.grp{padding:10px 14px;border-bottom:1px solid var(--line);display:grid;gap:6px}
-.grp h1,.grp h2,.grp h3{font:inherit;margin:0}
+.grp{padding:12px 14px;display:grid;gap:8px;align-content:start}
+.grp h1,.grp h3{font:inherit;margin:0}
 .grp h1{font-weight:600}
-.grp h3{color:var(--mute);margin-top:4px}
+.grp h3{color:var(--mute);margin-top:6px}
 .grp p{margin:0;color:var(--mute)}
-details.grp{padding:0}
-details.grp>summary{list-style:none;cursor:pointer;padding:8px 14px;display:flex;justify-content:space-between;color:var(--mute)}
-details.grp>summary::-webkit-details-marker{display:none}
-details.grp>summary::after{content:"+"}
-details.grp[open]>summary{color:var(--ink)}
-details.grp[open]>summary::after{content:"−"}
-details.grp>summary:hover{color:var(--ink)}
-details.grp>.in{display:grid;gap:6px;padding:0 14px 12px}
-.foot{border-top:1px solid var(--ink);border-bottom:0}
+.head{border-bottom:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:wrap;gap:2px 14px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;padding:0;min-height:24px;color:var(--mute)}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.foot{border-top:1px solid var(--line)}
 .row{display:grid;grid-template-columns:76px minmax(0,1fr) 46px;gap:8px;align-items:center;color:var(--mute)}
 .row.c{grid-template-columns:76px 30px minmax(0,1fr) 46px}
 .row.c input[type=color]{width:30px}
@@ -54,15 +56,17 @@ details.grp>.in{display:grid;gap:6px;padding:0 14px 12px}
 .row output{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .chk{display:flex;gap:8px;align-items:center;color:var(--mute)}
 .btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns>*{flex:1;justify-content:center}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line)}
-.seg button{border:0;justify-content:center}
+.seg button{border:0;justify-content:center;color:var(--mute)}
 .seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{color:var(--ink);background:var(--line)}
 button,.file{font:inherit;text-transform:inherit;border:1px solid var(--line);background:none;color:var(--ink);border-radius:0;padding:4px 9px;min-height:28px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;position:relative}
 button:hover,.file:hover{border-color:var(--line2)}
 button:focus-visible,.file:focus-within,input:focus-visible,select:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
-button.main,.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.main,.file.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:disabled{opacity:.35;cursor:not-allowed}
-#play{border:0;padding:0 2px;min-width:22px;justify-content:center}
+#play{min-width:22px;justify-content:center;color:var(--ink)}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
 select,input[type=text],input[type=color]{font:inherit;text-transform:none;background:none;color:var(--ink);border:1px solid var(--line);border-radius:0;padding:3px 6px;min-height:28px;width:100%}
 input[type=color]{width:40px;padding:2px}
@@ -82,56 +86,58 @@ input[type=range]::-moz-range-thumb{width:3px;height:13px;border-radius:0;backgr
 <body>
 <main class="app">
   <section class="stage" id="stage">
-    <canvas id="cv" width="1280" height="1600" aria-label="Vista previa del post"></canvas>
-    <div class="transport">
+    <canvas id="cv" width="1280" height="1600" aria-label="Vista previa del post" title="Arrastra para mover el fondo · rueda: zoom"></canvas>
+    <div class="transport vid">
       <button id="play" aria-label="Reproducir o pausar">▶︎</button>
       <input type="range" id="scrub" min="0" max="1" step="0.0005" value="0" aria-label="Posición del vídeo">
       <span class="mono" id="time">0:00.0</span>
-      <span class="mono" id="frameName">1280 × 1600 · ejemplo</span>
+      <button id="setIn" title="El tramo exportado empieza aquí">[ entrada</button>
+      <button id="setOut" title="El tramo exportado acaba aquí">salida ]</button>
+      <span class="mono" id="range">—</span>
     </div>
   </section>
 
   <aside id="panel">
-    <div class="grp">
+    <div class="grp head">
       <h1>posts · meowrhino</h1>
-      <p>Arrastra una grabación o captura. Mueve el fondo arrastrando sobre el post; zoom con la rueda. Doble clic en el nombre de un deslizador lo devuelve a su valor.</p>
+      <p class="mono" id="frameName">1280 × 1600 · ejemplo</p>
+      <label class="file main" style="justify-content:center">Abrir grabación o captura<input type="file" id="fMain" accept="video/*,image/*"></label>
     </div>
-    <div class="scroll">
-    <details class="grp" id="dArch" open><summary>Archivos</summary><div class="in">
-      <div class="btns">
-        <label class="file">Grabación o captura<input type="file" id="fMain" accept="video/*,image/*"></label>
-        <label class="file">Fondo aparte<input type="file" id="fBg" accept="image/*,video/*"></label>
-        <button id="clearBg" hidden>Quitar fondo aparte</button>
-      </div>
-      <label class="row"><span>Formato</span><select id="size">
-        <option value="1280x1600">4:5 · 1280 × 1600</option>
-        <option value="2560x3200">4:5 · 2560 × 3200 (2×, como Figma)</option>
-        <option value="1080x1350">4:5 · 1080 × 1350</option>
-        <option value="1080x1080">1:1 · 1080 × 1080</option>
-        <option value="1080x1920">9:16 · 1080 × 1920</option>
-      </select><span></span></label>
-    </div></details>
 
-    <details class="grp" id="dBg" open><summary>Fondo</summary><div class="in">
-      <div class="seg" role="group" aria-label="Modo del fondo">
+    <nav class="tabs" role="tablist" aria-label="Ajustes">
+      <button role="tab" data-tab="pBg" aria-selected="true">Fondo</button>
+      <button role="tab" data-tab="pNz" aria-selected="false">Ruido</button>
+      <button role="tab" data-tab="pWin" aria-selected="false">Ventana</button>
+      <button role="tab" data-tab="pTxt" aria-selected="false">Texto</button>
+      <button role="tab" data-tab="pPre" aria-selected="false">Guardado</button>
+    </nav>
+
+    <div class="scroll">
+    <section class="grp" id="pBg" role="tabpanel">
+      <div class="seg vid" role="group" aria-label="Modo del fondo">
         <button data-bgmode="still" aria-pressed="true">Quieto</button>
         <button data-bgmode="live" aria-pressed="false">En movimiento</button>
       </div>
-      <label class="row" data-r="bgT"></label>
-      <div class="btns"><button id="useNow">Fondo = fotograma actual</button></div>
+      <label class="row vid" data-r="bgT"></label>
+      <div class="btns vid"><button id="useNow">Fondo = fotograma actual</button></div>
       <label class="row" data-r="zoom"></label>
       <label class="row" data-r="bgOp"></label>
       <label class="row"><span>Color base</span><input type="color" id="ground" value="#ffffff"><span></span></label>
       <div class="seg" role="group" aria-label="Preajuste de fondo">
         <button data-preset="claro">Claro</button><button data-preset="oscuro">Oscuro</button>
       </div>
-    </div></details>
+      <h3>Otra imagen o vídeo de fondo</h3>
+      <div class="btns">
+        <label class="file">Elegir fondo aparte<input type="file" id="fBg" accept="image/*,video/*"></label>
+        <button id="clearBg" hidden>Quitar</button>
+      </div>
+    </section>
 
-    <details class="grp" id="dNz" open><summary>Ruido</summary><div class="in">
-      <p>Fijo, como el efecto Noise de Figma: dos capas, la segunda encima.</p>
+    <section class="grp" id="pNz" role="tabpanel" hidden>
+      <p>Fijo, como el Noise de Figma. La capa 2 va encima.</p>
       <h3>Capa 1</h3>
       <div class="seg" role="group" aria-label="Capa 1"><button data-n="1" data-t="off">No</button><button data-n="1" data-t="mono">Mono</button><button data-n="1" data-t="duo">Duo</button></div>
-      <div id="n1box" class="in" style="padding:0">
+      <div id="n1box" class="grp" style="padding:0">
         <label class="row" data-r="n1size"></label>
         <label class="row" data-r="n1dens"></label>
         <label class="row c" data-r="n1o1" data-col="n1c1"></label>
@@ -139,28 +145,31 @@ input[type=range]::-moz-range-thumb{width:3px;height:13px;border-radius:0;backgr
       </div>
       <h3>Capa 2</h3>
       <div class="seg" role="group" aria-label="Capa 2"><button data-n="2" data-t="off">No</button><button data-n="2" data-t="mono">Mono</button><button data-n="2" data-t="duo">Duo</button></div>
-      <div id="n2box" class="in" style="padding:0">
+      <div id="n2box" class="grp" style="padding:0">
         <label class="row" data-r="n2size"></label>
         <label class="row" data-r="n2dens"></label>
         <label class="row c" data-r="n2o1" data-col="n2c1"></label>
         <label class="row c" data-r="n2o2" data-col="n2c2"></label>
       </div>
-    </div></details>
+    </section>
 
-    <details class="grp" id="dWin"><summary>Ventana</summary><div class="in">
-      <div class="btns"><button id="autoCrop">Recorte automático</button><button id="noCrop">Quitar recorte</button></div>
+    <section class="grp" id="pWin" role="tabpanel" hidden>
       <label class="row" data-r="winW"></label>
       <label class="row" data-r="winY"></label>
-      <label class="row" data-r="inset"></label>
       <label class="row" data-r="rad"></label>
+      <h3>Sombra</h3>
+      <label class="row" data-r="shOp"></label>
       <label class="row" data-r="shSig"></label>
       <label class="row" data-r="shY"></label>
-      <label class="row" data-r="shOp"></label>
+      <h3>Recorte</h3>
+      <div class="btns"><button id="autoCrop">Automático</button><button id="noCrop">Quitar</button></div>
+      <label class="row" data-r="inset"></label>
+      <h3>Detalles</h3>
       <label class="chk"><input type="checkbox" id="outline"> Contorno fino de macOS</label>
-      <label class="chk"><input type="checkbox" id="anim"> Entrada animada (fundido y subida)</label>
-    </div></details>
+      <label class="chk vid"><input type="checkbox" id="anim"> Entrada animada (fundido y subida)</label>
+    </section>
 
-    <details class="grp" id="dTxt"><summary>Texto</summary><div class="in">
+    <section class="grp" id="pTxt" role="tabpanel" hidden>
       <input type="text" id="txt" placeholder="Opcional: «veure més editorial»" aria-label="Texto">
       <label class="row"><span>Fuente</span><input type="text" id="font" value="Geist" list="fonts" aria-label="Fuente"><span></span></label>
       <datalist id="fonts"><option value="Geist"><option value="Inknut Antiqua"></datalist>
@@ -170,23 +179,31 @@ input[type=range]::-moz-range-thumb{width:3px;height:13px;border-radius:0;backgr
         <option value="bc">Abajo centro</option><option value="bl">Abajo izquierda</option>
       </select><span></span></label>
       <label class="row"><span>Color</span><input type="color" id="txtCol" value="#2a2a2a"><span></span></label>
-      <p>Geist e Inknut Antiqua van con la web; también vale cualquiera instalada en tu Mac.</p>
-    </div></details>
+    </section>
 
-    <details class="grp" id="dPre"><summary>Ajustes guardados</summary><div class="in">
+    <section class="grp" id="pPre" role="tabpanel" hidden>
       <label class="row"><span>Preajuste</span><select id="pre" aria-label="Preajuste guardado"></select><span></span></label>
       <div class="btns"><button id="preSave">Guardar como…</button><button id="preDel">Borrar</button></div>
+      <h3>En un archivo</h3>
       <div class="btns"><button id="jsonOut">Descargar .json</button><label class="file">Cargar .json<input type="file" id="jsonIn" accept=".json,application/json"></label></div>
-      <p>El .json lleva los ajustes de ahora y todos los preajustes: guárdalo para recuperarlos en otro navegador.</p>
-      <button id="reset">Restablecer medidas por defecto</button>
-    </div></details>
+      <p>Los ajustes de ahora y todos los preajustes, para recuperarlos en otro navegador.</p>
+      <h3>Todo</h3>
+      <button id="reset">Volver a las medidas por defecto</button>
+      <p>Doble clic en el nombre de un deslizador lo devuelve a su valor.</p>
+    </section>
     </div>
 
     <div class="grp foot">
-      <div class="btns"><button id="setIn">Entrada aquí</button><button id="setOut">Salida aquí</button><span class="mono" id="range">—</span></div>
-      <div class="btns"><button class="main" id="expV">Exportar vídeo</button><button id="expP">Exportar imagen</button></div>
+      <label class="row"><span>Formato</span><select id="size">
+        <option value="1280x1600">4:5 · 1280 × 1600</option>
+        <option value="2560x3200">4:5 · 2560 × 3200 (2×)</option>
+        <option value="1080x1350">4:5 · 1080 × 1350</option>
+        <option value="1080x1080">1:1 · 1080 × 1080</option>
+        <option value="1080x1920">9:16 · 1080 × 1920</option>
+      </select><span></span></label>
+      <div class="btns"><button class="main vid" id="expV">Exportar vídeo</button><button id="expP">Exportar imagen</button></div>
       <div class="bar"><i id="prog"></i></div>
-      <p id="status">El vídeo sale con los mismos fotogramas que la grabación (60 fps si es de ⇧⌘5). Tarda el doble de lo que dura: deja la pestaña visible.</p>
+      <p id="status">Suelta una grabación o captura sobre el post.</p>
     </div>
   </aside>
 </main>
@@ -301,10 +318,10 @@ $('jsonIn').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
     const aj=o.ajustes||o;apply(aj);if(o.preajustes&&typeof o.preajustes==='object')Object.assign(pres,o.preajustes);storePre('');read();
     $('status').textContent='Cargado «'+f.name+'»'+(o.preajustes?' con '+Object.keys(o.preajustes).length+' preajustes':'')+'.'}
   catch(err){$('status').textContent='«'+f.name+'» no es un .json de ajustes válido (casi siempre falta o sobra una coma).'}});
-/* Qué grupos del panel están abiertos, también en este navegador. */
-const OPEN=(()=>{try{return JSON.parse(localStorage.getItem('posts-open'))}catch(e){}})();
-document.querySelectorAll('details.grp').forEach(d=>{if(OPEN&&d.id in OPEN)d.open=OPEN[d.id];
-  d.addEventListener('toggle',()=>{const o={};document.querySelectorAll('details.grp').forEach(x=>o[x.id]=x.open);try{localStorage.setItem('posts-open',JSON.stringify(o))}catch(e){}})});
+/* Pestañas: una sección a la vez; se recuerda la última en este navegador. */
+function tab(id){if(!$(id))id='pBg';document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===id;b.setAttribute('aria-selected',on);$(b.dataset.tab).hidden=!on});try{localStorage.setItem('posts-tab',id)}catch(e){}}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+try{tab(localStorage.getItem('posts-tab')||'pBg')}catch(e){tab('pBg')}
 function setSize(){const [w,h]=$('size').value.split('x').map(Number);cv.width=w;cv.height=h;label()}
 $('size').addEventListener('change',setSize);
 function label(){$('frameName').textContent=cv.width+' × '+cv.height+' · '+media.name}
@@ -440,7 +457,7 @@ $('useNow').onclick=()=>{if(!media.isVideo)return;$('bgT').value=v.currentTime/m
 function showRange(){$('range').textContent=fmtT(inT)+' → '+fmtT(outT)+'  ·  '+fmtT(outT-inT)}
 $('setIn').onclick=()=>{inT=Math.min(v.currentTime,outT-.1);showRange()};
 $('setOut').onclick=()=>{outT=Math.max(v.currentTime,inT+.1);showRange()};
-function updateBtns(){for(const id of ['expV','setIn','setOut','play'])$(id).disabled=!media.isVideo;$('useNow').disabled=!media.isVideo||S.bgMode!=='still'}
+function updateBtns(){document.body.classList.toggle('isvid',media.isVideo);for(const id of ['expV','setIn','setOut','play'])$(id).disabled=!media.isVideo;$('useNow').disabled=!media.isVideo||S.bgMode!=='still'}
 
 function saveFile(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();
   $('status').innerHTML='';const l=document.createElement('a');l.href=u;l.download=name;l.textContent=name;$('status').append('Listo: ',l,' ('+(blob.size/1048576).toFixed(1)+' MB)')}

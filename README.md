@@ -52,8 +52,9 @@ Preajustes de fondo: **Claro** (blanco, imagen al 100 %) y **Oscuro** (casi negr
 - «Entrada animada»: la ventana aparece y sube durante 0,7 s desde la entrada del tramo. Apagada por defecto.
 - «Ajustes guardados»: preajustes con nombre en `localStorage` (medidas, fondo, ruido, texto y formato), y «Descargar .json»
   / «Cargar .json» con los ajustes de ahora y todos los preajustes, para recuperarlos en otro navegador.
-- Doble clic en el nombre de un deslizador lo devuelve a su valor por defecto. Los grupos del panel se pliegan y se
-  recuerda cuáles están abiertos; «tramo y exportar» queda fijo abajo.
+- Panel: «abrir» arriba, pestañas (fondo · ruido · ventana · texto · guardado; se recuerda la última), y formato y
+  exportar fijos abajo. Reproducir, tramo («[ entrada», «salida ]»), «momento» y «exportar vídeo» solo salen con un
+  vídeo cargado, y van bajo el post. Doble clic en el nombre de un deslizador lo devuelve a su valor por defecto.
 - Grabaciones `.mov` HDR pueden no abrir: grabar en SDR (Más compatible) desde ⇧⌘5 → Opciones.
 - «Recorte automático» quita la transparencia de un PNG con sombra o el borde negro de «Grabar ventana» de macOS Tahoe.
   Al cargar solo se aplica si lo detectado llena el contorno de su caja (una ventana): una web negra grabada con
