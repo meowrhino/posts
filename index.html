@@ -11,13 +11,18 @@
    El post es lo más grande: ocupa todo el alto y los mandos van en un borde. */
 :root{color-scheme:light dark;--bg:#fff;--ink:#000;--mute:#595959;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.35)}
 @media(prefers-color-scheme:dark){:root{--bg:#121212;--ink:#e0e0e0;--mute:#8a8a8a;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.25)}}
-/* Geist solo la usa el texto del post (canvas); la interfaz va con la letra del sistema. */
+/* La letra de meowrhino.studio: Inknut Antiqua (400 y 600, latin y latin-ext, copiadas de becasDigMeow).
+   Geist queda para el texto del post (canvas), como antes. */
+@font-face{font-family:"Inknut Antiqua";font-weight:400;font-display:swap;src:url(fonts/inknut-400-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inknut Antiqua";font-weight:400;font-display:swap;src:url(fonts/inknut-400-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inknut Antiqua";font-weight:600;font-display:swap;src:url(fonts/inknut-600-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inknut Antiqua";font-weight:600;font-display:swap;src:url(fonts/inknut-600-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Geist;src:url(fonts/Geist-Regular.woff2) format("woff2");font-display:block}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:13px/1.4 ui-serif,"New York",Georgia,serif;text-transform:lowercase;overflow-x:clip}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:100svh}
+body{background:var(--bg);color:var(--ink);font:11px/1.55 "Inknut Antiqua",Georgia,serif;text-transform:lowercase;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:100svh}
 .stage{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:10px;padding:14px max(14px,env(safe-area-inset-left,0px)) 10px;position:relative}
 #cv{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100svh - 64px);background:#c4c4c2;cursor:grab;touch-action:none;outline:1px solid var(--line)}
 #cv:active{cursor:grabbing}
@@ -25,12 +30,27 @@ body{background:var(--bg);color:var(--ink);font:13px/1.4 ui-serif,"New York",Geo
 .transport{display:flex;gap:12px;align-items:center;width:100%}
 .transport input{flex:1}
 .mono{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
-aside{border-left:1px solid var(--line);overflow-y:auto;padding-bottom:env(safe-area-inset-bottom,0px);scrollbar-width:thin}
-.grp{padding:12px 14px;border-bottom:1px solid var(--line);display:grid;gap:6px}
-.grp h1,.grp h2{font:inherit;margin:0}
-.grp h2{color:var(--mute);margin-bottom:2px}
+/* El panel: grupos plegables arriba (se recuerda cuáles están abiertos) y «tramo y exportar» fijo abajo. */
+aside{border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100svh;padding-bottom:env(safe-area-inset-bottom,0px)}
+.scroll{overflow-y:auto;scrollbar-width:thin}
+.grp{padding:10px 14px;border-bottom:1px solid var(--line);display:grid;gap:6px}
+.grp h1,.grp h2,.grp h3{font:inherit;margin:0}
+.grp h1{font-weight:600}
+.grp h3{color:var(--mute);margin-top:4px}
 .grp p{margin:0;color:var(--mute)}
+details.grp{padding:0}
+details.grp>summary{list-style:none;cursor:pointer;padding:8px 14px;display:flex;justify-content:space-between;color:var(--mute)}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary::after{content:"+"}
+details.grp[open]>summary{color:var(--ink)}
+details.grp[open]>summary::after{content:"−"}
+details.grp>summary:hover{color:var(--ink)}
+details.grp>.in{display:grid;gap:6px;padding:0 14px 12px}
+.foot{border-top:1px solid var(--ink);border-bottom:0}
 .row{display:grid;grid-template-columns:76px minmax(0,1fr) 46px;gap:8px;align-items:center;color:var(--mute)}
+.row.c{grid-template-columns:76px 30px minmax(0,1fr) 46px}
+.row.c input[type=color]{width:30px}
+.row>span:first-child{cursor:default}
 .row output{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 .chk{display:flex;gap:8px;align-items:center;color:var(--mute)}
 .btns{display:flex;flex-wrap:wrap;gap:6px}
@@ -56,7 +76,7 @@ input[type=range]::-moz-range-thumb{width:3px;height:13px;border-radius:0;backgr
 .bar i{display:block;height:3px;margin-top:-1px;width:0;background:var(--ink)}
 #status{overflow-wrap:anywhere}
 #status a{color:var(--ink)}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);height:auto}.stage{grid-template-rows:auto auto}aside{border-left:0;border-top:1px solid var(--line)}#cv{max-height:74svh}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);height:auto}.stage{grid-template-rows:auto auto}aside{border-left:0;border-top:1px solid var(--line);height:auto;display:block}#cv{max-height:74svh}}
 </style>
 </head>
 <body>
@@ -74,10 +94,10 @@ input[type=range]::-moz-range-thumb{width:3px;height:13px;border-radius:0;backgr
   <aside id="panel">
     <div class="grp">
       <h1>posts · meowrhino</h1>
-      <p>Arrastra una grabación o captura. Mueve el fondo arrastrando sobre el post; zoom con la rueda.</p>
+      <p>Arrastra una grabación o captura. Mueve el fondo arrastrando sobre el post; zoom con la rueda. Doble clic en el nombre de un deslizador lo devuelve a su valor.</p>
     </div>
-    <div class="grp">
-      <h2>Archivos</h2>
+    <div class="scroll">
+    <details class="grp" id="dArch" open><summary>Archivos</summary><div class="in">
       <div class="btns">
         <label class="file">Grabación o captura<input type="file" id="fMain" accept="video/*,image/*"></label>
         <label class="file">Fondo aparte<input type="file" id="fBg" accept="image/*,video/*"></label>
@@ -85,56 +105,88 @@ input[type=range]::-moz-range-thumb{width:3px;height:13px;border-radius:0;backgr
       </div>
       <label class="row"><span>Formato</span><select id="size">
         <option value="1280x1600">4:5 · 1280 × 1600</option>
+        <option value="2560x3200">4:5 · 2560 × 3200 (2×, como Figma)</option>
         <option value="1080x1350">4:5 · 1080 × 1350</option>
         <option value="1080x1080">1:1 · 1080 × 1080</option>
         <option value="1080x1920">9:16 · 1080 × 1920</option>
       </select><span></span></label>
-    </div>
+    </div></details>
 
-    <div class="grp">
-      <h2>Preajustes</h2>
-      <label class="row"><span>Guardado</span><select id="pre" aria-label="Preajuste guardado"></select><span></span></label>
-      <div class="btns"><button id="preSave">Guardar como…</button><button id="preDel">Borrar</button></div>
-    </div>
-
-    <div class="grp" id="gBg">
-      <h2>Fondo</h2>
-      <div class="seg" role="group" aria-label="Fondo">
+    <details class="grp" id="dBg" open><summary>Fondo</summary><div class="in">
+      <div class="seg" role="group" aria-label="Modo del fondo">
         <button data-bgmode="still" aria-pressed="true">Quieto</button>
         <button data-bgmode="live" aria-pressed="false">En movimiento</button>
       </div>
+      <label class="row" data-r="bgT"></label>
       <div class="btns"><button id="useNow">Fondo = fotograma actual</button></div>
-      <div class="seg" role="group" aria-label="Preajuste">
+      <label class="row" data-r="zoom"></label>
+      <label class="row" data-r="bgOp"></label>
+      <label class="row"><span>Color base</span><input type="color" id="ground" value="#ffffff"><span></span></label>
+      <div class="seg" role="group" aria-label="Preajuste de fondo">
         <button data-preset="claro">Claro</button><button data-preset="oscuro">Oscuro</button>
       </div>
-      <label class="row"><span>Color base</span><input type="color" id="ground" value="#c4c4c2"><span></span></label>
-    </div>
+    </div></details>
 
-    <div class="grp" id="gWin"><h2>Ventana</h2>
+    <details class="grp" id="dNz" open><summary>Ruido</summary><div class="in">
+      <p>Fijo, como el efecto Noise de Figma: dos capas, la segunda encima.</p>
+      <h3>Capa 1</h3>
+      <div class="seg" role="group" aria-label="Capa 1"><button data-n="1" data-t="off">No</button><button data-n="1" data-t="mono">Mono</button><button data-n="1" data-t="duo">Duo</button></div>
+      <div id="n1box" class="in" style="padding:0">
+        <label class="row" data-r="n1size"></label>
+        <label class="row" data-r="n1dens"></label>
+        <label class="row c" data-r="n1o1" data-col="n1c1"></label>
+        <label class="row c" data-r="n1o2" data-col="n1c2"></label>
+      </div>
+      <h3>Capa 2</h3>
+      <div class="seg" role="group" aria-label="Capa 2"><button data-n="2" data-t="off">No</button><button data-n="2" data-t="mono">Mono</button><button data-n="2" data-t="duo">Duo</button></div>
+      <div id="n2box" class="in" style="padding:0">
+        <label class="row" data-r="n2size"></label>
+        <label class="row" data-r="n2dens"></label>
+        <label class="row c" data-r="n2o1" data-col="n2c1"></label>
+        <label class="row c" data-r="n2o2" data-col="n2c2"></label>
+      </div>
+    </div></details>
+
+    <details class="grp" id="dWin"><summary>Ventana</summary><div class="in">
       <div class="btns"><button id="autoCrop">Recorte automático</button><button id="noCrop">Quitar recorte</button></div>
+      <label class="row" data-r="winW"></label>
+      <label class="row" data-r="winY"></label>
+      <label class="row" data-r="inset"></label>
+      <label class="row" data-r="rad"></label>
+      <label class="row" data-r="shSig"></label>
+      <label class="row" data-r="shY"></label>
+      <label class="row" data-r="shOp"></label>
       <label class="chk"><input type="checkbox" id="outline"> Contorno fino de macOS</label>
       <label class="chk"><input type="checkbox" id="anim"> Entrada animada (fundido y subida)</label>
-    </div>
+    </div></details>
 
-    <div class="grp" id="gTxt"><h2>Texto</h2>
+    <details class="grp" id="dTxt"><summary>Texto</summary><div class="in">
       <input type="text" id="txt" placeholder="Opcional: «veure més editorial»" aria-label="Texto">
-      <label class="row"><span>Fuente</span><input type="text" id="font" value="Geist" aria-label="Fuente"><span></span></label>
+      <label class="row"><span>Fuente</span><input type="text" id="font" value="Geist" list="fonts" aria-label="Fuente"><span></span></label>
+      <datalist id="fonts"><option value="Geist"><option value="Inknut Antiqua"></datalist>
+      <label class="row" data-r="txtSize"></label>
       <label class="row"><span>Posición</span><select id="txtPos">
         <option value="tl">Arriba izquierda</option><option value="tc">Arriba centro</option>
         <option value="bc">Abajo centro</option><option value="bl">Abajo izquierda</option>
       </select><span></span></label>
       <label class="row"><span>Color</span><input type="color" id="txtCol" value="#2a2a2a"><span></span></label>
-      <p>La fuente puede ser cualquiera instalada en tu Mac.</p>
+      <p>Geist e Inknut Antiqua van con la web; también vale cualquiera instalada en tu Mac.</p>
+    </div></details>
+
+    <details class="grp" id="dPre"><summary>Ajustes guardados</summary><div class="in">
+      <label class="row"><span>Preajuste</span><select id="pre" aria-label="Preajuste guardado"></select><span></span></label>
+      <div class="btns"><button id="preSave">Guardar como…</button><button id="preDel">Borrar</button></div>
+      <div class="btns"><button id="jsonOut">Descargar .json</button><label class="file">Cargar .json<input type="file" id="jsonIn" accept=".json,application/json"></label></div>
+      <p>El .json lleva los ajustes de ahora y todos los preajustes: guárdalo para recuperarlos en otro navegador.</p>
+      <button id="reset">Restablecer medidas por defecto</button>
+    </div></details>
     </div>
 
-    <div class="grp">
-      <h2>Tramo y exportar</h2>
-      <div class="btns"><button id="setIn">Entrada aquí</button><button id="setOut">Salida aquí</button></div>
-      <p class="mono" id="range">—</p>
+    <div class="grp foot">
+      <div class="btns"><button id="setIn">Entrada aquí</button><button id="setOut">Salida aquí</button><span class="mono" id="range">—</span></div>
       <div class="btns"><button class="main" id="expV">Exportar vídeo</button><button id="expP">Exportar imagen</button></div>
       <div class="bar"><i id="prog"></i></div>
       <p id="status">El vídeo sale con los mismos fotogramas que la grabación (60 fps si es de ⇧⌘5). Tarda el doble de lo que dura: deja la pestaña visible.</p>
-      <button id="reset">Restablecer medidas por defecto</button>
     </div>
   </aside>
 </main>
@@ -150,29 +202,34 @@ const cv=$('cv'),ctx=cv.getContext('2d');
    ventana = 80 % del ancho, centro vertical al 49,1 %, radio = 1,56 % del ancho de la ventana,
    sombra = negro 72 %, sigma 1,59 % (shadowBlur = 2·sigma), caída 1,37 % del ancho de la ventana. */
 const SL=[
-  ['gBg','bgT','Momento',0,1,.001,.3,x=>media.isVideo?fmtT(x*media.dur):'—'],
-  ['gBg','zoom','Zoom',1,8,.05,2.6,x=>x.toFixed(2)+'×'],
-  ['gBg','bgOp','Opacidad',0,1,.01,.42,pct],
-  ['gBg','grain','Grano',0,.6,.01,.16,pct],
-  ['gWin','winW','Ancho',.3,1,.0025,.8,pct],
-  ['gWin','winY','Altura',.1,.9,.0005,.4925,x=>(x*100).toFixed(1)+'%'],
-  ['gWin','inset','Recorte',0,.08,.0005,0,x=>(x*100).toFixed(1)+'%'],
-  ['gWin','rad','Esquinas',0,6,.01,1.56,x=>x.toFixed(2)+'%'],
-  ['gWin','shSig','Difuminado',0,6,.01,1.59,x=>x.toFixed(2)+'%'],
-  ['gWin','shY','Caída',0,6,.01,1.37,x=>x.toFixed(2)+'%'],
-  ['gWin','shOp','Sombra',0,1,.01,.74,pct],
-  ['gTxt','txtSize','Tamaño',10,140,1,44,x=>x+'px'],
+  ['bgT','Momento',0,1,.001,.3,x=>media.isVideo?fmtT(x*media.dur):'—'],
+  ['zoom','Zoom',1,8,.05,2.6,x=>x.toFixed(2)+'×'],
+  ['bgOp','Opacidad',0,1,.01,1,pct],
+  ['n1size','Tamaño',.25,4,.05,.5,x=>x.toFixed(2)],['n1dens','Densidad',0,1,.01,1,pct],['n1o1','Color 1',0,1,.01,.25,pct],['n1o2','Color 2',0,1,.01,.25,pct],
+  ['n2size','Tamaño',.25,4,.05,.5,x=>x.toFixed(2)],['n2dens','Densidad',0,1,.01,1,pct],['n2o1','Color 1',0,1,.01,.25,pct],['n2o2','Color 2',0,1,.01,.25,pct],
+  ['winW','Ancho',.3,1,.0025,.8,pct],
+  ['winY','Altura',.1,.9,.0005,.4925,x=>(x*100).toFixed(1)+'%'],
+  ['inset','Recorte',0,.08,.0005,0,x=>(x*100).toFixed(1)+'%'],
+  ['rad','Esquinas',0,6,.01,1.56,x=>x.toFixed(2)+'%'],
+  ['shSig','Difuminado',0,6,.01,1.59,x=>x.toFixed(2)+'%'],
+  ['shY','Caída',0,6,.01,1.37,x=>x.toFixed(2)+'%'],
+  ['shOp','Sombra',0,1,.01,.74,pct],
+  ['txtSize','Tamaño',10,140,1,44,x=>x+'px'],
 ];
 function pct(x){return Math.round(x*100)+'%'}
 function fmtT(s){s=Math.max(0,s||0);const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1)}
-for(const [g,id,label,mn,mx,st,val] of SL){
-  const el=document.createElement('label');el.className='row';
-  el.innerHTML=`<span>${label}</span><input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${val}"><output id="o-${id}"></output>`;
-  const grp=$(g);
-  g==='gTxt'?grp.insertBefore(el,grp.querySelector('p')):grp.insertBefore(el,g==='gBg'?grp.querySelector('.seg[aria-label=Preajuste]'):grp.querySelector('.chk'));
+/* Cada deslizador va en su <label data-r="id"> del HTML; con data-col lleva delante un color (las capas de ruido). */
+for(const [id,label,mn,mx,st,val] of SL){
+  const el=document.querySelector(`[data-r="${id}"]`),col=el.dataset.col;
+  el.innerHTML=`<span title="doble clic: ${val}">${label}</span>${col?`<input type="color" id="${col}" aria-label="${label}">`:''}<input type="range" id="${id}" min="${mn}" max="${mx}" step="${st}" value="${val}"><output id="o-${id}"></output>`;
+  el.firstChild.ondblclick=e=>{e.preventDefault();$(id).value=val;read()};
 }
-const PRESETS={claro:{ground:'#c4c4c2',bgOp:.42,grain:.16,txtCol:'#2a2a2a'},oscuro:{ground:'#0c0c0c',bgOp:.66,grain:.18,txtCol:'#e8e8e6'}};
-const S={fx:.5,fy:.4,bgMode:'still',ground:'#c4c4c2',outline:true,crop:{x:0,y:0,w:1,h:1}};
+/* Lo que no es deslizador: valores por defecto. El ruido imita los dos efectos Noise del marco «fondo» de Figma
+   (relleno blanco; capa 1 Mono negro 25 %, capa 2 Duo negro 25 % + blanco 25 %; tamaño 0,5, densidad 100 %). */
+const DEF={ground:'#ffffff',txtCol:'#2a2a2a',outline:true,anim:false,n1t:'mono',n1c1:'#000000',n1c2:'#ffffff',n2t:'duo',n2c1:'#000000',n2c2:'#ffffff'};
+const PRESETS={claro:{ground:'#ffffff',bgOp:1,txtCol:'#2a2a2a'},oscuro:{ground:'#0c0c0c',bgOp:.66,txtCol:'#e8e8e6'}};
+const S={fx:.5,fy:.4,bgMode:'still',crop:{x:0,y:0,w:1,h:1},...DEF};
+for(const k of ['n1c1','n1c2','n2c1','n2c2'])$(k).value=DEF[k];
 
 const v=document.createElement('video'),bgV=document.createElement('video'),bgLive=document.createElement('video');
 for(const el of [v,bgV,bgLive]){el.muted=true;el.playsInline=true;el.preload='auto'}
@@ -183,24 +240,47 @@ const sample=document.createElement('canvas');sample.width=2560;sample.height=16
 let media={el:sample,w:2560,h:1600,isVideo:false,dur:0,alpha:false,name:'ejemplo'};
 let bgExtra=null,inT=0,outT=0,rec=null,busy='',lastDW=1,lastDH=1,scrubbing=false;
 
-const nz=document.createElement('canvas');nz.width=nz.height=256;
-{const nx=nz.getContext('2d'),id=nx.createImageData(256,256),d=id.data;for(let i=0;i<d.length;i+=4){const g=Math.random()*255;d[i]=d[i+1]=d[i+2]=g;d[i+3]=255}nx.putImageData(id,0,0)}
-const pat=ctx.createPattern(nz,'repeat');
+/* Ruido fijo, a la manera del efecto Noise de Figma: una rejilla de granos de «tamaño» px (del marco de 1280);
+   cada grano entra con probabilidad «densidad» y, si entra, sale a cara o cruz: Mono = color 1 o nada,
+   Duo = color 1 o color 2, cada uno con su opacidad. Con los valores de Figma, el blanco queda en ~199 de 255,
+   lo que miden los posts. Semilla fija: el mismo grano en todos los fotogramas y en cada visita.
+   shortcut: la regla del cara o cruz está deducida del gris de los posts, no del código de Figma; si un post
+   nuevo no cuadra, se ajusta aquí. */
+const nzC=[document.createElement('canvas'),document.createElement('canvas')];let nzKey=['',''];
+function rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+function noise(n,W,H){
+  const t=S['n'+n+'t'];if(t==='off')return null;
+  const cell=S['n'+n+'size']*W/1280,c=nzC[n-1],w=Math.ceil(W/cell),h=Math.ceil(H/cell);
+  const key=[t,cell,w,h,S['n'+n+'dens'],S['n'+n+'c1'],S['n'+n+'o1'],S['n'+n+'c2'],S['n'+n+'o2']].join();
+  if(nzKey[n-1]!==key){
+    nzKey[n-1]=key;c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=new Uint32Array(im.data.buffer);
+    const px=(col,o)=>{const [r,g,b]=rgb(col);return (Math.round(o*255)<<24|b<<16|g<<8|r)>>>0}; /* RGBA en little-endian */
+    const A=px(S['n'+n+'c1'],S['n'+n+'o1']),B=t==='duo'?px(S['n'+n+'c2'],S['n'+n+'o2']):0,dens=S['n'+n+'dens'];
+    let s=n*0x9E3779B9>>>0;const rnd=()=>{s=s+0x6D2B79F5>>>0;let z=s;z=Math.imul(z^z>>>15,z|1);z^=z+Math.imul(z^z>>>7,z|61);return((z^z>>>14)>>>0)/4294967296}; /* mulberry32 */
+    for(let i=0;i<d.length;i++)d[i]=rnd()<dens?(rnd()<.5?A:B):0;
+    x.putImageData(im,0,0);
+  }
+  return {c,cell};
+}
 
 function read(){
-  for(const [,id,,,,,,f] of SL){S[id]=parseFloat($(id).value);$('o-'+id).textContent=f(S[id])}
+  for(const [id,,,,,,f] of SL){S[id]=parseFloat($(id).value);$('o-'+id).textContent=f(S[id])}
   S.outline=$('outline').checked;S.anim=$('anim').checked;S.txt=$('txt').value;S.font=$('font').value||'Geist';S.txtPos=$('txtPos').value;S.txtCol=$('txtCol').value;S.ground=$('ground').value;
+  for(const k of ['n1c1','n1c2','n2c1','n2c2'])S[k]=$(k).value;
   document.querySelectorAll('[data-bgmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bgmode===S.bgMode));
+  document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',S['n'+b.dataset.n+'t']===b.dataset.t));
+  for(const n of [1,2]){const t=S['n'+n+'t'];$('n'+n+'box').hidden=t==='off';document.querySelector(`[data-r="n${n}o2"]`).hidden=t!=='duo'}
   $('useNow').disabled=!media.isVideo||S.bgMode!=='still';
   save();
 }
-const SAVE=['bgOp','grain','zoom','winW','winY','rad','shSig','shY','shOp','txtSize','txtCol','font','txtPos','outline','anim','bgMode','ground'];
+const SAVE=[...SL.map(r=>r[0]).filter(k=>k!=='bgT'),...Object.keys(DEF),'font','txtPos','bgMode'];
 function state(){const o={};for(const k of SAVE)o[k]=S[k];o.size=$('size').value;return o}
 function apply(o){if(!o)return;
   for(const k of SAVE){if(o[k]===undefined)continue;const el=$(k);if(el){el.type==='checkbox'?el.checked=o[k]:el.value=o[k]}else S[k]=o[k]}
   if(o.size){$('size').value=o.size;setSize()}}
-function save(){try{localStorage.setItem('posts-v2',JSON.stringify(state()))}catch(e){}}
-function load(){try{apply(JSON.parse(localStorage.getItem('posts-v2')||'null'))}catch(e){}}
+/* v3: con el ruido de Figma el fondo pasa a blanco al 100 %; lo guardado en v2 (gris al 42 %) ya no cuadra. */
+function save(){try{localStorage.setItem('posts-v3',JSON.stringify(state()))}catch(e){}}
+function load(){try{apply(JSON.parse(localStorage.getItem('posts-v3')||'null'))}catch(e){}}
 /* Preajustes con nombre: todo lo que se guarda (medidas, fondo, texto, formato), en este navegador. */
 let pres={};try{pres=JSON.parse(localStorage.getItem('posts-presets'))||{}}catch(e){}
 function listPre(sel){const el=$('pre');el.replaceChildren(new Option('—',''),...Object.keys(pres).sort().map(k=>new Option(k,k)));el.value=sel||'';$('preDel').disabled=!el.value}
@@ -210,8 +290,21 @@ $('preSave').onclick=()=>{const n=(prompt('Nombre del preajuste',$('pre').value)
 $('preDel').onclick=()=>{const n=$('pre').value;if(n&&confirm('¿Borrar el preajuste «'+n+'»?')){delete pres[n];storePre('')}};
 document.querySelector('aside').addEventListener('input',e=>{read();if(e.target.id==='bgT')seekBg()});
 document.querySelectorAll('[data-bgmode]').forEach(b=>b.onclick=()=>{S.bgMode=b.dataset.bgmode;read()});
-document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{const p=PRESETS[b.dataset.preset];$('ground').value=p.ground;$('bgOp').value=p.bgOp;$('grain').value=p.grain;$('txtCol').value=p.txtCol;read()});
-$('reset').onclick=()=>{for(const [,id,,,,,val] of SL)if(id!=='bgT')$(id).value=val;$('outline').checked=true;$('ground').value=PRESETS.claro.ground;$('txtCol').value=PRESETS.claro.txtCol;read()};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{S['n'+b.dataset.n+'t']=b.dataset.t;read()});
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{apply(PRESETS[b.dataset.preset]);read()});
+$('reset').onclick=()=>{const o={...DEF};for(const [id,,,,,val] of SL)if(id!=='bgT')o[id]=val;apply(o);read()};
+/* Ajustes en un .json: los de ahora y todos los preajustes, para recuperarlos en otro navegador o tras borrar el historial. */
+$('jsonOut').onclick=()=>{const b=new Blob([JSON.stringify({posts:3,ajustes:state(),preajustes:pres},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='posts-ajustes.json';a.click();URL.revokeObjectURL(a.href)};
+$('jsonIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!o||typeof o!=='object')throw 0;
+    const aj=o.ajustes||o;apply(aj);if(o.preajustes&&typeof o.preajustes==='object')Object.assign(pres,o.preajustes);storePre('');read();
+    $('status').textContent='Cargado «'+f.name+'»'+(o.preajustes?' con '+Object.keys(o.preajustes).length+' preajustes':'')+'.'}
+  catch(err){$('status').textContent='«'+f.name+'» no es un .json de ajustes válido (casi siempre falta o sobra una coma).'}});
+/* Qué grupos del panel están abiertos, también en este navegador. */
+const OPEN=(()=>{try{return JSON.parse(localStorage.getItem('posts-open'))}catch(e){}})();
+document.querySelectorAll('details.grp').forEach(d=>{if(OPEN&&d.id in OPEN)d.open=OPEN[d.id];
+  d.addEventListener('toggle',()=>{const o={};document.querySelectorAll('details.grp').forEach(x=>o[x.id]=x.open);try{localStorage.setItem('posts-open',JSON.stringify(o))}catch(e){}})});
 function setSize(){const [w,h]=$('size').value.split('x').map(Number);cv.width=w;cv.height=h;label()}
 $('size').addEventListener('change',setSize);
 function label(){$('frameName').textContent=cv.width+' × '+cv.height+' · '+media.name}
@@ -242,11 +335,9 @@ function render(){
     S.fx=clamp(S.fx,W/2/dw,1-W/2/dw);S.fy=clamp(S.fy,H/2/dh,1-H/2/dh);
     ctx.globalAlpha=S.bgOp;ctx.drawImage(b,r[0],r[1],r[2],r[3],W/2-S.fx*dw,H/2-S.fy*dh,dw,dh);ctx.globalAlpha=1;
   }
-  if(S.grain>0){
-    const rx=Math.random()*256|0,ry=Math.random()*256|0;
-    ctx.save();ctx.globalCompositeOperation='overlay';ctx.globalAlpha=S.grain;ctx.scale(k*1.2,k*1.2);ctx.translate(-rx,-ry);
-    ctx.fillStyle=pat;ctx.fillRect(rx,ry,W/k,H/k);ctx.restore();
-  }
+  /* granos de menos de 1 px se promedian al escalar (como Figma a 1×); de 1 px o más, nítidos */
+  for(const n of [1,2]){const z=noise(n,W,H);if(!z)continue;
+    ctx.imageSmoothingEnabled=z.cell<1;ctx.drawImage(z.c,0,0,z.c.width*z.cell,z.c.height*z.cell);ctx.imageSmoothingEnabled=true}
   const [sx,sy,sw,sh]=cropRect(media);if(!(sw>0&&sh>0))return;
   let ww=W*S.winW,wh=ww*sh/sw;if(wh>H*.94){wh=H*.94;ww=wh*sw/sh}
   /* Entrada opcional: 0,7 s desde la entrada del tramo, la ventana aparece y sube un 4 % de su ancho. Apagada, a=1 y no cambia nada. */
@@ -360,7 +451,8 @@ $('expP').onclick=()=>cv.toBlob(b=>saveFile(b,base()+'.png'),'image/png');
    mismos fotogramas y el mismo ritmo que la grabación (60 fps si es de ⇧⌘5). Ir fotograma a fotograma con
    seeks también es exacto, pero una grabación retina con pocos fotogramas clave tardaba 15 s por segundo. */
 const RATE=.5,TS=60000;
-const wcCfg=()=>({codec:'avc1.64002A',width:cv.width,height:cv.height,bitrate:30e6,framerate:60,latencyMode:'quality',avc:{format:'avc'}});
+/* 2560×3200 a 60 fps pide H.264 nivel 5.2 (0x34); lo demás cabe en 4.2 (0x2A) */
+const wcCfg=()=>({codec:cv.width*cv.height>2228224?'avc1.640034':'avc1.64002A',width:cv.width,height:cv.height,bitrate:30e6,framerate:60,latencyMode:'quality',avc:{format:'avc'}});
 const seek=(el,t)=>new Promise(r=>{if(Math.abs(el.currentTime-t)<1e-4&&!el.seeking)return r();el.addEventListener('seeked',r,{once:true});el.currentTime=t;setTimeout(r,3000)});
 /* MP4 mínimo: un solo vídeo H.264, cabecera (moov) delante. ticks = tiempo de cada fotograma en 1/TS s. */
 function mp4(samples,keys,avcC,W,H,ticks){

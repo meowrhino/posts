@@ -22,9 +22,17 @@ Captura de ventana de macOS con sombra (PNG 2784 × 1824, retina 2×):
 
 Comparando el render de la herramienta con la captura real colocada como en Figma, la diferencia media es < 2 niveles de gris sobre 255.
 
-Fondo: dos preajustes vistos en los posts
-- **Claro** (bárbara, paula): base `#c4c4c2`, fondo al ~42 %, grano 16 %
-- **Oscuro** (la diega): base casi negra, fondo al ~66 %, grano 18 %
+Fondo (marco «fondo» de Figma): relleno **blanco**, la imagen ampliada al **100 %** y dos efectos **Noise** encima:
+- capa 1: **Mono**, negro 25 %, tamaño 0,5, densidad 100 %
+- capa 2: **Duo**, negro 25 % + blanco 25 %, tamaño 0,5, densidad 100 %
+
+El gris que se ve (~199 de 255 donde la web es blanca; antes lo imitábamos con base `#c4c4c2` al 42 %) sale del ruido.
+La herramienta lo copia con una rejilla de granos fija (semilla fija: no cambia entre fotogramas): cada grano entra
+con probabilidad «densidad» y sale a cara o cruz, Mono = color o nada, Duo = color 1 o color 2. La regla está
+deducida del gris medido en los posts, no del código de Figma. Granos de 0,5 a 1280 se promedian (como Figma a 1×);
+el formato **2560 × 3200** es el export a 2× de Figma, con granos de 1 px.
+
+Preajustes de fondo: **Claro** (blanco, imagen al 100 %) y **Oscuro** (casi negro, imagen al 66 %).
 
 ## Modos de fondo
 - **Quieto**: un fotograma elegido (control «Momento» o «Fondo = fotograma actual»); solo se mueve la ventana.
@@ -42,10 +50,14 @@ Fondo: dos preajustes vistos en los posts
 - En navegadores sin WebCodecs se graba en tiempo real con MediaRecorder: hay que dejar la pestaña visible, y si
   sale WebM, convertir antes de subir a Instagram.
 - «Entrada animada»: la ventana aparece y sube durante 0,7 s desde la entrada del tramo. Apagada por defecto.
-- «Preajustes»: se guardan con nombre en `localStorage` (medidas, fondo, texto y formato).
+- «Ajustes guardados»: preajustes con nombre en `localStorage` (medidas, fondo, ruido, texto y formato), y «Descargar .json»
+  / «Cargar .json» con los ajustes de ahora y todos los preajustes, para recuperarlos en otro navegador.
+- Doble clic en el nombre de un deslizador lo devuelve a su valor por defecto. Los grupos del panel se pliegan y se
+  recuerda cuáles están abiertos; «tramo y exportar» queda fijo abajo.
 - Grabaciones `.mov` HDR pueden no abrir: grabar en SDR (Más compatible) desde ⇧⌘5 → Opciones.
 - «Recorte automático» quita la transparencia de un PNG con sombra o el borde negro de «Grabar ventana» de macOS Tahoe.
   Al cargar solo se aplica si lo detectado llena el contorno de su caja (una ventana): una web negra grabada con
   «Grabar parte seleccionada» se deja entera. El botón lo aplica siempre; «Quitar recorte» lo deshace.
 - Los ajustes se guardan en `localStorage` del navegador.
-- El texto del post usa Geist, alojada en `fonts/` (licencia OFL). Sin Google Fonts.
+- La interfaz usa **Inknut Antiqua**, la letra de meowrhino.studio (copiada de `becasDigMeow/fonts`). El texto del post
+  usa Geist por defecto (también se puede poner Inknut Antiqua). Las dos, alojadas en `fonts/`, sin Google Fonts.
