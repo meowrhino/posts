@@ -359,10 +359,11 @@ function render(){
   if(r[2]>0&&r[3]>0){
     const s=Math.max(W/r[2],H/r[3])*S.zoom,dw=r[2]*s,dh=r[3]*s;lastDW=dw;lastDH=dh;
     S.fx=clamp(S.fx,W/2/dw,1-W/2/dw);S.fy=clamp(S.fy,H/2/dh,1-H/2/dh);
-    /* Como Figma: la captura retina se guarda a la mitad (un píxel = 2 de la grabación) y al ampliarla no se suaviza,
-       así que el fondo sale en bloques (3,7 px a 1× con el zoom de «oriol 1»). Un fondo aparte se dibuja tal cual.
+    /* Como Figma: su copia de la captura tiene la ventana a 1280 px de ancho (la retina, a la mitad) y al ampliarla
+       no la suaviza, así que el fondo sale en bloques (3,7 px a 1× con el zoom de «oriol 1»). Aquí la ventana se lleva
+       siempre a 1280 px, venga la grabación a 1× o retina. Un fondo aparte se dibuja tal cual.
        shortcut: Figma deja un píxel de transición entre bloques; aquí el borde es seco. */
-    if(!bgExtra){const hw=Math.max(1,Math.round(r[2]/2)),hh=Math.max(1,Math.round(r[3]/2));
+    if(!bgExtra){const hw=1280,hh=Math.max(1,Math.round(1280*r[3]/r[2]));
       if(half.width!==hw||half.height!==hh){half.width=hw;half.height=hh}
       const hx=half.getContext('2d');hx.imageSmoothingQuality='high';hx.drawImage(b,r[0],r[1],r[2],r[3],0,0,hw,hh);b=half;r=[0,0,hw,hh];ctx.imageSmoothingEnabled=false}
     ctx.globalAlpha=S.bgOp;ctx.drawImage(b,r[0],r[1],r[2],r[3],W/2-S.fx*dw,H/2-S.fy*dh,dw,dh);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;

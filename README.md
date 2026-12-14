@@ -34,9 +34,10 @@ exportando muestras desde el propio Figma:
 - las **dos capas usan el mismo patrón**: donde la Mono pone negro, la Duo pone blanco (su color 2), y donde la Mono no
   pone nada, la Duo pone negro. Así solo salen dos grises, 191 y 207, y el fondo queda **casi liso: 199 ± 2 a 1×,
   ± 4 a 2×**. (Con capas independientes, como lo teníamos, salía ± 20 y el grano se veía mucho.)
-- Figma guarda la captura retina a la **mitad** (1392 × 912) y al ampliarla **no la suaviza**: el fondo sale en bloques
-  de 2 píxeles de la captura (3,7 px a 1× con el zoom de «oriol 1»). La herramienta hace lo mismo; un «fondo aparte»
-  se dibuja tal cual.
+- Figma guarda la captura retina a la **mitad** (1392 × 912: la ventana, a 1280 px) y al ampliarla **no la suaviza**:
+  el fondo sale en bloques (3,7 px a 1× con el zoom de «oriol 1»). La herramienta lleva siempre la ventana a 1280 px
+  y la amplía sin suavizar, venga la grabación a 1× o retina (primero la partía por la mitad, y con una grabación
+  a 1× los bloques salían el doble y el texto no se leía). Un «fondo aparte» se dibuja tal cual.
 La herramienta calcula el ruido una vez (≈ 0,5 s al cambiar un ajuste del ruido) y lo reutiliza en cada fotograma.
 
 Encuadre del fondo por defecto, el de «oriol 1» (leído del recorte de la imagen en Figma): **zoom 1,83×**, centrado en
