@@ -11,18 +11,16 @@
    El post es lo más grande: ocupa todo el alto y los mandos van en un borde. */
 :root{color-scheme:light dark;--bg:#fff;--ink:#000;--mute:#595959;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.35)}
 @media(prefers-color-scheme:dark){:root{--bg:#121212;--ink:#e0e0e0;--mute:#8a8a8a;--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.25)}}
-/* La letra de meowrhino.studio: Inknut Antiqua (400 y 600, latin y latin-ext, copiadas de becasDigMeow).
-   Geist queda para el texto del post (canvas), como antes. */
+/* El texto del post (canvas) va por defecto en Inknut Antiqua, la letra de meowrhino.studio (copiada de becasDigMeow);
+   Geist queda como opción. La interfaz va con la letra del sistema. */
 @font-face{font-family:"Inknut Antiqua";font-weight:400;font-display:swap;src:url(fonts/inknut-400-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Inknut Antiqua";font-weight:400;font-display:swap;src:url(fonts/inknut-400-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Inknut Antiqua";font-weight:600;font-display:swap;src:url(fonts/inknut-600-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Inknut Antiqua";font-weight:600;font-display:swap;src:url(fonts/inknut-600-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Geist;src:url(fonts/Geist-Regular.woff2) format("woff2");font-display:block}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:11px/1.55 "Inknut Antiqua",Georgia,serif;text-transform:lowercase;overflow-x:clip}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:100svh}
+body{background:var(--bg);color:var(--ink);font:13px/1.4 ui-serif,"New York",Georgia,serif;text-transform:lowercase;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 300px;height:100svh}
 .stage{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:10px;padding:14px max(14px,env(safe-area-inset-left,0px)) 10px;position:relative}
 #cv{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100svh - 64px);background:#c4c4c2;cursor:grab;touch-action:none;outline:1px solid var(--line)}
 #cv:active{cursor:grabbing}
@@ -40,7 +38,6 @@ aside{border-left:1px solid var(--line);display:grid;grid-template-rows:auto aut
 .scroll{overflow-y:auto;scrollbar-width:thin}
 .grp{padding:12px 14px;display:grid;gap:8px;align-content:start}
 .grp h1,.grp h3{font:inherit;margin:0}
-.grp h1{font-weight:600}
 .grp h3{color:var(--mute);margin-top:6px}
 .grp p{margin:0;color:var(--mute)}
 .head{border-bottom:1px solid var(--line)}
@@ -134,7 +131,7 @@ input[type=range]::-moz-range-thumb{width:3px;height:13px;border-radius:0;backgr
     </section>
 
     <section class="grp" id="pNz" role="tabpanel" hidden>
-      <p>Fijo, como el Noise de Figma. La capa 2 va encima.</p>
+      <p>Fijo, como el Noise de Figma: las dos capas comparten patrón (donde la 1 pinta, la 2 pone su color 2).</p>
       <h3>Capa 1</h3>
       <div class="seg" role="group" aria-label="Capa 1"><button data-n="1" data-t="off">No</button><button data-n="1" data-t="mono">Mono</button><button data-n="1" data-t="duo">Duo</button></div>
       <div id="n1box" class="grp" style="padding:0">
@@ -171,8 +168,8 @@ input[type=range]::-moz-range-thumb{width:3px;height:13px;border-radius:0;backgr
 
     <section class="grp" id="pTxt" role="tabpanel" hidden>
       <input type="text" id="txt" placeholder="Opcional: «veure més editorial»" aria-label="Texto">
-      <label class="row"><span>Fuente</span><input type="text" id="font" value="Geist" list="fonts" aria-label="Fuente"><span></span></label>
-      <datalist id="fonts"><option value="Geist"><option value="Inknut Antiqua"></datalist>
+      <label class="row"><span>Fuente</span><input type="text" id="font" value="Inknut Antiqua" list="fonts" aria-label="Fuente"><span></span></label>
+      <datalist id="fonts"><option value="Inknut Antiqua"><option value="Geist"></datalist>
       <label class="row" data-r="txtSize"></label>
       <label class="row"><span>Posición</span><select id="txtPos">
         <option value="tl">Arriba izquierda</option><option value="tc">Arriba centro</option>
@@ -216,16 +213,16 @@ const cv=$('cv'),ctx=cv.getContext('2d');
 
 /* Medidas sacadas de los posts de Figma (marco 1280×1600) y de una captura de ventana de macOS
    (ventana 2560×1600 px dentro de un PNG de 2784×1824 con sombra):
-   ventana = 80 % del ancho, centro vertical al 49,1 %, radio = 1,56 % del ancho de la ventana,
+   ventana = 80 % del ancho, centro vertical al 49,09 % (borde superior en 465,4, como «oriol 1»), radio = 1,56 % del ancho de la ventana,
    sombra = negro 72 %, sigma 1,59 % (shadowBlur = 2·sigma), caída 1,37 % del ancho de la ventana. */
 const SL=[
   ['bgT','Momento',0,1,.001,.3,x=>media.isVideo?fmtT(x*media.dur):'—'],
-  ['zoom','Zoom',1,8,.05,2.6,x=>x.toFixed(2)+'×'],
+  ['zoom','Zoom',1,8,.01,1.83,x=>x.toFixed(2)+'×'],
   ['bgOp','Opacidad',0,1,.01,1,pct],
   ['n1size','Tamaño',.25,4,.05,.5,x=>x.toFixed(2)],['n1dens','Densidad',0,1,.01,1,pct],['n1o1','Color 1',0,1,.01,.25,pct],['n1o2','Color 2',0,1,.01,.25,pct],
   ['n2size','Tamaño',.25,4,.05,.5,x=>x.toFixed(2)],['n2dens','Densidad',0,1,.01,1,pct],['n2o1','Color 1',0,1,.01,.25,pct],['n2o2','Color 2',0,1,.01,.25,pct],
   ['winW','Ancho',.3,1,.0025,.8,pct],
-  ['winY','Altura',.1,.9,.0005,.4925,x=>(x*100).toFixed(1)+'%'],
+  ['winY','Altura',.1,.9,.0001,.4909,x=>(x*100).toFixed(1)+'%'],
   ['inset','Recorte',0,.08,.0005,0,x=>(x*100).toFixed(1)+'%'],
   ['rad','Esquinas',0,6,.01,1.56,x=>x.toFixed(2)+'%'],
   ['shSig','Difuminado',0,6,.01,1.59,x=>x.toFixed(2)+'%'],
@@ -243,46 +240,58 @@ for(const [id,label,mn,mx,st,val] of SL){
 }
 /* Lo que no es deslizador: valores por defecto. El ruido imita los dos efectos Noise del marco «fondo» de Figma
    (relleno blanco; capa 1 Mono negro 25 %, capa 2 Duo negro 25 % + blanco 25 %; tamaño 0,5, densidad 100 %). */
-const DEF={ground:'#ffffff',txtCol:'#2a2a2a',outline:true,anim:false,n1t:'mono',n1c1:'#000000',n1c2:'#ffffff',n2t:'duo',n2c1:'#000000',n2c2:'#ffffff'};
+const DEF={font:'Inknut Antiqua',ground:'#ffffff',txtCol:'#2a2a2a',outline:true,anim:false,n1t:'mono',n1c1:'#000000',n1c2:'#ffffff',n2t:'duo',n2c1:'#000000',n2c2:'#ffffff'};
 const PRESETS={claro:{ground:'#ffffff',bgOp:1,txtCol:'#2a2a2a'},oscuro:{ground:'#0c0c0c',bgOp:.66,txtCol:'#e8e8e6'}};
-const S={fx:.5,fy:.4,bgMode:'still',crop:{x:0,y:0,w:1,h:1},...DEF};
+/* Encuadre del fondo por defecto = «oriol 1» de Figma: zoom 1,83×, centrado, y el centro a 42 % del alto de la ventana. */
+const S={fx:.5,fy:.42,bgMode:'still',crop:{x:0,y:0,w:1,h:1},...DEF};
 for(const k of ['n1c1','n1c2','n2c1','n2c2'])$(k).value=DEF[k];
 
 const v=document.createElement('video'),bgV=document.createElement('video'),bgLive=document.createElement('video');
 for(const el of [v,bgV,bgLive]){el.muted=true;el.playsInline=true;el.preload='auto'}
 bgLive.loop=true;
 v.onended=()=>{if(!rec&&!busy){v.currentTime=inT;v.play().catch(()=>{})}};v.onplay=v.onpause=()=>setPlay();
-const frame=document.createElement('canvas');
+const frame=document.createElement('canvas'),half=document.createElement('canvas');
 const sample=document.createElement('canvas');sample.width=2560;sample.height=1600;
 let media={el:sample,w:2560,h:1600,isVideo:false,dur:0,alpha:false,name:'ejemplo'};
 let bgExtra=null,inT=0,outT=0,rec=null,busy='',lastDW=1,lastDH=1,scrubbing=false;
 
-/* Ruido fijo, a la manera del efecto Noise de Figma: una rejilla de granos de «tamaño» px (del marco de 1280);
-   cada grano entra con probabilidad «densidad» y, si entra, sale a cara o cruz: Mono = color 1 o nada,
-   Duo = color 1 o color 2, cada uno con su opacidad. Con los valores de Figma, el blanco queda en ~199 de 255,
-   lo que miden los posts. Semilla fija: el mismo grano en todos los fotogramas y en cada visita.
-   shortcut: la regla del cara o cruz está deducida del gris de los posts, no del código de Figma; si un post
-   nuevo no cuadra, se ajusta aquí. */
-const nzC=[document.createElement('canvas'),document.createElement('canvas')];let nzKey=['',''];
+/* Ruido fijo, copiado del efecto Noise de Figma (medido el 14-12 exportando muestras desde Figma):
+   - un grano mide «tamaño»/2 px del marco de 1280 (0,5 → ¼ de px a 1×, ½ px a 2×); cada píxel es la media de sus granos.
+   - las dos capas usan el MISMO patrón: donde la Mono pone su color, la Duo pone el color 2, y donde no, el color 1.
+     Con los valores de Figma (Mono negro 25 %; Duo negro 25 % + blanco 25 %) solo salen dos grises, 191 y 207:
+     por eso el fondo de Figma queda casi liso (199 ± 2 a 1×, ± 4 a 2×) y no con grano a la vista.
+   - cada grano entra con probabilidad «densidad» (sorteo aparte por capa).
+   Las dos capas se juntan grano a grano en un solo lienzo (color y alfa medios), que se pinta encima del fondo.
+   shortcut: con granos de 1 px o más, Figma los suaviza un poco (± 23 en vez de ± 32 con una capa Mono);
+   aquí salen nítidos. Solo pasa con «tamaño» ≥ 2 a 1×; si hace falta, se mide y se suaviza. */
+const nzC=document.createElement('canvas');let nzKey='';
 function rgb(h){return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
-function noise(n,W,H){
-  const t=S['n'+n+'t'];if(t==='off')return null;
-  const cell=S['n'+n+'size']*W/1280,c=nzC[n-1],w=Math.ceil(W/cell),h=Math.ceil(H/cell);
-  const key=[t,cell,w,h,S['n'+n+'dens'],S['n'+n+'c1'],S['n'+n+'o1'],S['n'+n+'c2'],S['n'+n+'o2']].join();
-  if(nzKey[n-1]!==key){
-    nzKey[n-1]=key;c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=new Uint32Array(im.data.buffer);
-    const px=(col,o)=>{const [r,g,b]=rgb(col);return (Math.round(o*255)<<24|b<<16|g<<8|r)>>>0}; /* RGBA en little-endian */
-    const A=px(S['n'+n+'c1'],S['n'+n+'o1']),B=t==='duo'?px(S['n'+n+'c2'],S['n'+n+'o2']):0,dens=S['n'+n+'dens'];
-    let s=n*0x9E3779B9>>>0;const rnd=()=>{s=s+0x6D2B79F5>>>0;let z=s;z=Math.imul(z^z>>>15,z|1);z^=z+Math.imul(z^z>>>7,z|61);return((z^z>>>14)>>>0)/4294967296}; /* mulberry32 */
-    for(let i=0;i<d.length;i++)d[i]=rnd()<dens?(rnd()<.5?A:B):0;
-    x.putImageData(im,0,0);
+function hash(x,y,seed){let h=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(seed,1442695041)|0;
+  h=Math.imul(h^h>>>13,1274126177);h^=h>>>16;return (h>>>0)/4294967296}
+function noise(W,H){
+  const L=[1,2].map(n=>({n,t:S['n'+n+'t'],cell:S['n'+n+'size']*W/1280/2,dens:S['n'+n+'dens'],
+    A:[...rgb(S['n'+n+'c1']).map(v=>v/255),S['n'+n+'o1']],B:[...rgb(S['n'+n+'c2']).map(v=>v/255),S['n'+n+'o2']]})).filter(l=>l.t!=='off');
+  if(!L.length)return null;
+  const key=W+'x'+H+JSON.stringify(L);if(nzKey===key)return nzC;nzKey=key;
+  const Sn=Math.min(8,Math.ceil(1/Math.min(...L.map(l=>l.cell)))),inv=1/(Sn*Sn);
+  nzC.width=W;nzC.height=H;const x=nzC.getContext('2d'),im=x.createImageData(W,H),d=im.data;
+  for(let py=0,i=0;py<H;py++)for(let px=0;px<W;px++,i+=4){
+    let r=0,g=0,b=0,a=0;
+    for(let sy=0;sy<Sn;sy++)for(let sx=0;sx<Sn;sx++){
+      const X=px+(sx+.5)/Sn,Y=py+(sy+.5)/Sn;let pr=0,pg=0,pb=0,pa=0;
+      for(const l of L){const gx=Math.floor(X/l.cell),gy=Math.floor(Y/l.cell);
+        if(hash(gx,gy,l.n+7)>=l.dens)continue;
+        const first=hash(gx,gy,1)<.5,c=l.t==='duo'?(first?l.B:l.A):(first?l.A:null);if(!c||!c[3])continue;
+        const k=1-c[3];pr=c[0]*c[3]+k*pr;pg=c[1]*c[3]+k*pg;pb=c[2]*c[3]+k*pb;pa=c[3]+k*pa}
+      r+=pr;g+=pg;b+=pb;a+=pa}
+    if(a){d[i]=r/a*255;d[i+1]=g/a*255;d[i+2]=b/a*255;d[i+3]=a*inv*255}
   }
-  return {c,cell};
+  x.putImageData(im,0,0);return nzC;
 }
 
 function read(){
   for(const [id,,,,,,f] of SL){S[id]=parseFloat($(id).value);$('o-'+id).textContent=f(S[id])}
-  S.outline=$('outline').checked;S.anim=$('anim').checked;S.txt=$('txt').value;S.font=$('font').value||'Geist';S.txtPos=$('txtPos').value;S.txtCol=$('txtCol').value;S.ground=$('ground').value;
+  S.outline=$('outline').checked;S.anim=$('anim').checked;S.txt=$('txt').value;S.font=$('font').value||DEF.font;S.txtPos=$('txtPos').value;S.txtCol=$('txtCol').value;S.ground=$('ground').value;
   for(const k of ['n1c1','n1c2','n2c1','n2c2'])S[k]=$(k).value;
   document.querySelectorAll('[data-bgmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bgmode===S.bgMode));
   document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',S['n'+b.dataset.n+'t']===b.dataset.t));
@@ -295,9 +304,9 @@ function state(){const o={};for(const k of SAVE)o[k]=S[k];o.size=$('size').value
 function apply(o){if(!o)return;
   for(const k of SAVE){if(o[k]===undefined)continue;const el=$(k);if(el){el.type==='checkbox'?el.checked=o[k]:el.value=o[k]}else S[k]=o[k]}
   if(o.size){$('size').value=o.size;setSize()}}
-/* v3: con el ruido de Figma el fondo pasa a blanco al 100 %; lo guardado en v2 (gris al 42 %) ya no cuadra. */
-function save(){try{localStorage.setItem('posts-v3',JSON.stringify(state()))}catch(e){}}
-function load(){try{apply(JSON.parse(localStorage.getItem('posts-v3')||'null'))}catch(e){}}
+/* v4: el texto del post pasa a Inknut Antiqua; lo guardado en v3 traía Geist. (v3: el fondo, a blanco al 100 %.) */
+function save(){try{localStorage.setItem('posts-v4',JSON.stringify(state()))}catch(e){}}
+function load(){try{apply(JSON.parse(localStorage.getItem('posts-v4')||'null'))}catch(e){}}
 /* Preajustes con nombre: todo lo que se guarda (medidas, fondo, texto, formato), en este navegador. */
 let pres={};try{pres=JSON.parse(localStorage.getItem('posts-presets'))||{}}catch(e){}
 function listPre(sel){const el=$('pre');el.replaceChildren(new Option('—',''),...Object.keys(pres).sort().map(k=>new Option(k,k)));el.value=sel||'';$('preDel').disabled=!el.value}
@@ -350,11 +359,15 @@ function render(){
   if(r[2]>0&&r[3]>0){
     const s=Math.max(W/r[2],H/r[3])*S.zoom,dw=r[2]*s,dh=r[3]*s;lastDW=dw;lastDH=dh;
     S.fx=clamp(S.fx,W/2/dw,1-W/2/dw);S.fy=clamp(S.fy,H/2/dh,1-H/2/dh);
-    ctx.globalAlpha=S.bgOp;ctx.drawImage(b,r[0],r[1],r[2],r[3],W/2-S.fx*dw,H/2-S.fy*dh,dw,dh);ctx.globalAlpha=1;
+    /* Como Figma: la captura retina se guarda a la mitad (un píxel = 2 de la grabación) y al ampliarla no se suaviza,
+       así que el fondo sale en bloques (3,7 px a 1× con el zoom de «oriol 1»). Un fondo aparte se dibuja tal cual.
+       shortcut: Figma deja un píxel de transición entre bloques; aquí el borde es seco. */
+    if(!bgExtra){const hw=Math.max(1,Math.round(r[2]/2)),hh=Math.max(1,Math.round(r[3]/2));
+      if(half.width!==hw||half.height!==hh){half.width=hw;half.height=hh}
+      const hx=half.getContext('2d');hx.imageSmoothingQuality='high';hx.drawImage(b,r[0],r[1],r[2],r[3],0,0,hw,hh);b=half;r=[0,0,hw,hh];ctx.imageSmoothingEnabled=false}
+    ctx.globalAlpha=S.bgOp;ctx.drawImage(b,r[0],r[1],r[2],r[3],W/2-S.fx*dw,H/2-S.fy*dh,dw,dh);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;
   }
-  /* granos de menos de 1 px se promedian al escalar (como Figma a 1×); de 1 px o más, nítidos */
-  for(const n of [1,2]){const z=noise(n,W,H);if(!z)continue;
-    ctx.imageSmoothingEnabled=z.cell<1;ctx.drawImage(z.c,0,0,z.c.width*z.cell,z.c.height*z.cell);ctx.imageSmoothingEnabled=true}
+  const z=noise(W,H);if(z)ctx.drawImage(z,0,0);
   const [sx,sy,sw,sh]=cropRect(media);if(!(sw>0&&sh>0))return;
   let ww=W*S.winW,wh=ww*sh/sw;if(wh>H*.94){wh=H*.94;ww=wh*sw/sh}
   /* Entrada opcional: 0,7 s desde la entrada del tramo, la ventana aparece y sube un 4 % de su ancho. Apagada, a=1 y no cambia nada. */
@@ -365,7 +378,7 @@ function render(){
   ctx.save();ctx.globalAlpha=a;ctx.beginPath();ctx.roundRect(x,y,ww,wh,rad);ctx.clip();ctx.drawImage(media.el,sx,sy,sw,sh,x,y,ww,wh);ctx.restore();
   if(S.outline){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=Math.max(1,ww/1600);ctx.beginPath();ctx.roundRect(x-ctx.lineWidth/2,y-ctx.lineWidth/2,ww+ctx.lineWidth,wh+ctx.lineWidth,rad+ctx.lineWidth/2);ctx.stroke();ctx.restore()}
   if(S.txt){
-    const fs=S.txtSize*k,m=36*k;ctx.fillStyle=S.txtCol;ctx.font=`${fs}px "${S.font}", Geist, sans-serif`;ctx.textBaseline='alphabetic';
+    const fs=S.txtSize*k,m=36*k;ctx.fillStyle=S.txtCol;ctx.font=`${fs}px "${S.font}", "Inknut Antiqua", serif`;ctx.textBaseline='alphabetic';
     const p=S.txtPos;ctx.textAlign=p[1]==='c'?'center':'left';
     ctx.fillText(S.txt,p[1]==='c'?W/2:m,p[0]==='t'?m+fs*.8:H-m-fs*.2);
   }
@@ -546,7 +559,7 @@ $('expV').onclick=async()=>{
   rec.start(250);await v.play();setPlay();
 };
 
-document.fonts.load('16px Geist').catch(()=>{}); /* el canvas no la pide solo hasta que hay texto */
+for(const f of ['16px "Inknut Antiqua"','16px Geist'])document.fonts.load(f).catch(()=>{}); /* el canvas no la pide solo hasta que hay texto */
 $('outline').checked=true;setSize();load();listPre();read();updateBtns();requestAnimationFrame(tick);
 }
 </script>
