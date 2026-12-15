@@ -412,13 +412,16 @@ function autoCrop(manual){
     if(keep){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}}
   const full={x:0,y:0,w:1,h:1};
   if(x1<0){S.crop=full;return}
-  /* Una web negra grabada con «parte seleccionada» no es una ventana con borde: una ventana llena
-     casi todo el contorno de su caja; contenido suelto sobre negro, no. */
-  if(manual!==true&&!m.alpha){
+  /* Una web negra grabada con «parte seleccionada» no es una ventana con borde: una ventana tiene en cada lado
+     una línea casi entera encendida (su borde gris de 1–2 px, aunque la web sea negra); contenido suelto sobre negro, no.
+     Se busca esa línea desde fuera hacia dentro (hasta 6 px) y se recorta en ella, así sobran los píxeles sueltos de la sombra. */
+  if(!m.alpha){
     const on=(xx,yy)=>{const i=(yy*c.width+xx)*4;return Math.max(d[i],d[i+1],d[i+2])>10};
-    const fill=(n,f)=>{let k=0;for(let j=0;j<n;j++)k+=f(j);return k/n},bw=x1-x0+1,bh=y1-y0+1,e=Math.min(3,bw>>1,bh>>1);
-    const solid=Math.min(fill(bw,j=>on(x0+j,y0+e)),fill(bw,j=>on(x0+j,y1-e)),fill(bh,j=>on(x0+e,y0+j)),fill(bh,j=>on(x1-e,y0+j)));
-    if(solid<.85){S.crop=full;$('status').textContent='Sin recorte: no parece una ventana con borde. Si lo es, pulsa «Recorte automático».';return}
+    const fill=(n,f)=>{let k=0;for(let j=0;j<n;j++)k+=f(j);return k/n},bw=x1-x0+1,bh=y1-y0+1,E=Math.min(6,bw>>1,bh>>1);
+    const edge=f=>{for(let j=0;j<E;j++)if(f(j)>=.85)return j;return -1};
+    const t=edge(e=>fill(bw,j=>on(x0+j,y0+e))),b=edge(e=>fill(bw,j=>on(x0+j,y1-e))),l=edge(e=>fill(bh,j=>on(x0+e,y0+j))),r=edge(e=>fill(bh,j=>on(x1-e,y0+j)));
+    if(Math.min(t,b,l,r)>=0){y0+=t;y1-=b;x0+=l;x1-=r}
+    else if(manual!==true){S.crop=full;$('status').textContent='Sin recorte: no parece una ventana con borde. Si lo es, pulsa «Recorte automático».';return}
   }
   S.crop={x:x0/c.width,y:y0/c.height,w:(x1-x0+1)/c.width,h:(y1-y0+1)/c.height};
   const pxw=Math.round(S.crop.w*m.w),pxh=Math.round(S.crop.h*m.h);
